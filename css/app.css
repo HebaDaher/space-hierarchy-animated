@@ -1,0 +1,188 @@
+/* VOICE everyday learning: a patient tutor, calm and exact
+   IDEA a lecture player with a tutor's notebook beside it
+   PICTURE the 16:9 animated stage, with the explanation always next to it
+   COLOUR white, oxford navy #1d3f8f for machines and classes, magenta #d10f58 only for D and L(D), amber for separators
+   TYPE Red Hat Display for titles and stage, Red Hat Text for reading, Red Hat Mono for tapes
+   LAYOUT stage left with controls under it, explanation panel right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf7);--muted:light-dark(#4f5a78,#a8b3d4);--panel:light-dark(#ffffff,#0c1736);--soft:light-dark(#e9edf6,#1a2852);--line:light-dark(#c9d1e3,#2c3d70);--a:light-dark(#1d3f8f,#7ea0ff);--on-a:light-dark(#ffffff,#06102c);--acc:light-dark(#d10f58,#ff5a95);--on-acc:light-dark(#ffffff,#1a0410);--sep:light-dark(#a3530a,#f5a524);--ok:light-dark(#0b6b3a,#5fd39a);--band:#0b1f4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+a{color:var(--a)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* header */
+.top{background:var(--band);color:#fff;padding:18px max(3vw,16px) 12px}
+.in{max-width:1320px;margin:0 auto}
+.tophead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(28px,3.4vw,42px);font-weight:800}
+.top .sub{margin:6px 0 0;color:#cdd7f4;font-size:16px}
+#modes{display:flex;flex-wrap:wrap;gap:6px}
+#modes button{background:transparent;color:#fff;border:1px solid #3a5293;font-weight:700}
+#modes button[aria-current=page]{background:#fff;color:#0b1f4b;border-color:#fff}
+.progrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;font-size:14px;color:#cdd7f4}
+.progrow .pbar{flex:0 1 220px;background:#1d3570}
+.progrow .pbar span{background:#fff}
+.progrow button{min-height:36px;color:#fff;background:transparent;border-color:#3a5293;font-size:14px;padding:0 10px}
+#resetbox{display:inline-flex;gap:8px;align-items:center}
+#resetbox[hidden]{display:none}
+
+/* shared controls */
+button,select{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px 'Red Hat Text',sans-serif;padding:0 14px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--a);color:var(--on-a);border-color:var(--a)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+input[type=range]{accent-color:var(--acc);height:44px;margin:0;width:100%}
+input[type=number]{font:16px 'Red Hat Text',sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;width:10em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pbar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--a);transition:width .3s}
+.muted{color:var(--muted)}
+.kick{margin:0 0 4px;font:700 14px 'Red Hat Text',sans-serif;color:var(--muted)}
+.mx{font-family:'Red Hat Display',system-ui,sans-serif;white-space:nowrap}
+.mx i{font-family:'Red Hat Text',serif;font-style:italic}
+.mx sup,.mx sub{font-size:.72em;line-height:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:'Red Hat Display',sans-serif;font-size:14px;color:var(--muted)}
+
+/* player */
+.wrap{max-width:1320px;margin:0 auto;padding:14px max(3vw,16px) 28px}
+.navrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pills button{min-width:40px;min-height:40px;padding:0;font:700 15px 'Red Hat Mono',monospace;position:relative}
+.pills button.done::after{content:'';position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:3px;background:var(--a)}
+.pills button.on{background:var(--a);color:var(--on-a);border-color:var(--a)}
+.pills button.on.done::after{background:var(--on-a)}
+.navtitle{font:700 17px 'Red Hat Display',sans-serif;flex:1 1 200px}
+.menu{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px;margin-bottom:14px}
+.menuhead{display:flex;justify-content:space-between;align-items:center}
+.menu ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:6px}
+.menu ol button{width:100%;display:grid;grid-template-columns:2em 1fr auto;gap:8px;align-items:center;text-align:left;font-weight:500;padding:8px 12px}
+.menu ol button.on{border-color:var(--a);background:var(--soft)}
+.menu small{color:var(--muted);font-size:13px}
+.play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:20px;align-items:start}
+.stagecol{position:sticky;top:8px}
+.stagewrap{border-radius:18px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+#stage{display:block;width:100%;aspect-ratio:16/9;height:auto}
+#stage text{font-family:'Red Hat Display',system-ui,sans-serif}
+#stage .m{font-family:'Red Hat Mono',ui-monospace,monospace}
+#stage .b{font-weight:700}
+#stage .h{paint-order:stroke;stroke:var(--panel);stroke-width:10px;stroke-linejoin:round}
+.cap{min-height:3em;margin:12px 2px 2px;font-size:clamp(17px,1.5vw,20px);line-height:1.45;text-wrap:balance}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 6px}
+.ctl2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.ctl input[type=range]{flex:1 1 160px;width:auto}
+.tm{font:500 14px 'Red Hat Mono',monospace;color:var(--muted);white-space:nowrap}
+.keys{font-size:13px;color:var(--muted);margin-left:auto}
+.dots{display:flex;gap:5px;flex:1 1 100%;margin-top:2px}
+.dots span{flex:1;height:5px;border-radius:5px;background:var(--soft)}
+.dots span.past{background:color-mix(in srgb,var(--a) 50%,var(--soft))}
+.dots span.now{background:var(--a)}
+body[data-mode=learn] .watch-only,body[data-mode=watch] .learn-only{display:none!important}
+.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;display:grid;gap:12px;padding-bottom:4px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--panel)}
+.panel h2{font-size:clamp(22px,2vw,27px);margin-bottom:10px}
+.panel h3{font-size:19px;margin-bottom:8px}
+.txt{font-size:17px}
+.txt p{margin:0 0 8px}
+.eq{font:600 clamp(19px,1.9vw,24px)/1.4 'Red Hat Display',sans-serif;background:var(--soft);border-radius:12px;padding:12px 14px;margin:2px 0 12px;overflow-x:auto}
+.eq .mx{white-space:normal}
+.act:empty{display:none}
+.act{margin:10px 0}
+.act label{display:block;font-weight:600}
+.act .q,.check .q{font-weight:600;margin:6px 0}
+.out{color:var(--muted);margin:4px 0 0;font-size:15px}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--a)}
+.fb.ok{border-left-color:var(--ok)}
+.fb.no{border-left-color:var(--acc)}
+.fb .ex{color:var(--muted)}
+.helpers{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.chip{min-height:38px;font-size:14px;font-weight:600;border-radius:999px;padding:0 12px}
+.chip[aria-expanded=true]{background:var(--a);color:var(--on-a);border-color:var(--a)}
+.reveal{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.rh{margin:0 0 6px;font:700 13px 'Red Hat Text',sans-serif;color:var(--muted)}
+.check{margin-top:14px;padding:14px;border-radius:12px;border:1px dashed var(--line)}
+.opts{display:grid;gap:6px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{text-align:left;font-weight:500;padding:8px 12px;line-height:1.35}
+.opts button.ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.opts button.no{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.symeq{font:600 22px 'Red Hat Display',sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:6px 0}
+button.sym{min-width:38px;min-height:42px;padding:0 6px;font-size:20px;border-style:dashed}
+button.sym.on{background:var(--a);color:var(--on-a);border-style:solid}
+.ckl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ckl>span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.ckl>span.done{border-color:var(--acc);color:var(--acc);font-weight:700}
+ol.alg,ol.deriv{padding-left:22px;margin:6px 0}
+ol.alg li,ol.deriv li{margin:5px 0}
+ol.deriv .r{display:block;font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:4px 0 8px;color:var(--ink)}
+.dl details{border-bottom:1px solid var(--line);padding:8px 0}
+table.click tr[data-n]{cursor:pointer}
+table.click tr.on td{background:var(--soft);font-weight:700}
+.notes ul{margin:0;padding-left:20px}.notes li{margin:6px 0}
+#app:fullscreen{background:var(--bg);padding:2vh 2vw;overflow:auto;max-width:none}
+.botnav{display:none}
+@media (max-width:980px){.play{grid-template-columns:1fr;gap:10px}.stagecol{display:contents}.side{position:static;max-height:none}.stagewrap{position:sticky;top:0;z-index:5;box-shadow:0 6px 14px -10px rgba(0,0,0,.45)}.botnav{display:flex;justify-content:space-between}}
+@media (max-width:600px){.top{padding:10px 12px 8px}.top h1{font-size:22px}#modes button{min-height:38px;padding:0 10px;font-size:14px}.progrow{margin-top:8px;font-size:13px}.progrow .pbar{flex-basis:120px}.pills{display:none}.navrow{margin-bottom:8px}.wrap{padding-top:10px}.ctl{padding-top:6px}}
+@media (max-width:700px){#stage{aspect-ratio:4/3}.keys{display:none}.top .sub{display:none}.panel{padding:14px}.cap{font-size:17px}}
+
+/* practice */
+.pwrap{max-width:860px;margin:0 auto}
+.pqhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.pqhead p{margin:0}
+.pq-q{font-size:clamp(22px,2.4vw,28px);margin:14px 0 12px}
+.pnav{justify-content:space-between;margin-top:18px}
+#pq .pbar{margin-top:8px}
+.dtab{width:auto;border-collapse:separate;border-spacing:4px;font:700 18px 'Red Hat Mono',monospace}
+.dtab th{text-align:center;font:600 14px 'Red Hat Mono',monospace;color:var(--muted);border:0;padding:4px}
+.dtab td{width:56px;height:52px;text-align:center;border:0;padding:0;border-radius:8px;vertical-align:middle}
+.dtab td.A{background:var(--a);color:var(--on-a)}
+.dtab td.R{background:var(--soft)}
+.dtab td.dg{box-shadow:inset 0 0 0 4px var(--acc)}
+.dtab th.dd{color:var(--acc);font-size:18px}
+.dcell{width:56px;height:52px;padding:0;font:700 18px 'Red Hat Mono',monospace;border:2px dashed var(--acc);color:var(--acc)}
+.dcell.bad{background:color-mix(in srgb,var(--acc) 18%,var(--panel))}
+.olist{margin:4px 0 10px;padding-left:22px}
+.olist li{margin:4px 0}
+
+/* exam notes */
+#notes{background:var(--bg)}
+.notes-in{max-width:900px;margin:0 auto;padding:24px max(3vw,16px) 60px}
+.notes-in h2{font-size:clamp(28px,3vw,38px);margin:0 0 10px}
+.notes-in h3{font-size:23px;margin:34px 0 10px;padding-top:12px;border-top:2px solid var(--line)}
+.notes-in h4{font:700 18px 'Red Hat Display',sans-serif;margin:18px 0 6px}
+.notes-in p,.notes-in li{max-width:72ch}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin:10px 0 18px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0;background:var(--panel)}
+.box.key{border-color:var(--a);border-width:2px}
+.mnemo{font:800 clamp(20px,2.4vw,28px) 'Red Hat Display',sans-serif;color:var(--a);margin:8px 0}
+.notes-in dl dt{font-weight:700;margin-top:10px}
+.notes-in dl dd{margin:2px 0 0 0}
+.notes-in .qa details{border-bottom:1px solid var(--line);padding:10px 0}
+.notes-in .qa summary{font:700 18px 'Red Hat Display',sans-serif}
+.pr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;color:#000;font-size:11.5pt}
+  body>*:not(#notes){display:none!important}
+  #notes{display:block!important}
+  .noprint{display:none!important}
+  .notes-in{max-width:none;padding:0}
+  .notes-in h3{break-after:avoid;border-top:1px solid #999}
+  .box,table,.qa details{break-inside:avoid}
+  .notes-in .qa details > *{display:block!important}
+  .notes-in .qa summary{list-style:none}
+  a{color:#000;text-decoration:none}
+  :root{--ink:#000;--muted:#333;--panel:#fff;--soft:#f1f1f1;--line:#bbb;--a:#1d3f8f;--acc:#b00c4d}
+}
