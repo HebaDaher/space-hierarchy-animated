@@ -4,43 +4,43 @@
   const Q = [
     { id: 'q1', ch: 0, type: 'mc', q: '$SPACE(n) ⊆ SPACE(n^{2})$ means…', o: ['Every problem solvable with $O(n)$ space is solvable with $O(n^{2})$ space', 'Some problem needs exactly $n^{2}$ space', 'The two classes are equal', 'Every problem needs $n^{2}$ space'], a: 0,
       ex: ['Right. ⊆ says nothing about whether the classes differ.', 'That would be the strict version, and it needs a proof.', '⊆ allows equality but does not claim it.', 'Most problems need far less.'] },
-    { id: 'q2', ch: 1, type: 'mc', q: 'A machine runs $10^{6}$ steps but only ever writes to work cells 1 to 5. Its space on this input is…', o: ['5 cells', '$10^{6}$ cells', '$5 × 10^{6}$ cells', 'Impossible to say'], a: 0,
+    { id: 'q2', ch: 3, type: 'mc', q: 'A machine runs $10^{6}$ steps but only ever writes to work cells 1 to 5. Its space on this input is…', o: ['5 cells', '$10^{6}$ cells', '$5 × 10^{6}$ cells', 'Impossible to say'], a: 0,
       ex: ['Yes: space counts distinct cells, not steps.', 'That is its time.', 'Time and space are not multiplied.', 'We know exactly which cells it touched.'] },
-    { id: 'q3', ch: 2, type: 'mc', q: 'Which pair of facts proves $SPACE(f) ⊊ SPACE(f log f)$?', o: ['$SPACE(f) ⊆ SPACE(f log f)$, and some $L(D)$ is in $SPACE(f log f)$ but not in $SPACE(f)$', '$f < f log f$ and D halts', 'D runs in $f$ space', 'P ≠ NP'], a: 0,
+    { id: 'q3', ch: 8, type: 'mc', q: 'Which pair of facts proves $SPACE(f) ⊊ SPACE(f log f)$?', o: ['$SPACE(f) ⊆ SPACE(f log f)$, and some $L(D)$ is in $SPACE(f log f)$ but not in $SPACE(f)$', '$f < f log f$ and D halts', 'D runs in $f$ space', 'P ≠ NP'], a: 0,
       ex: ['Exactly: containment plus one witness in the gap.', 'Bigger bounds alone prove nothing about languages.', 'Then $L(D)$ would be in the small class.', 'Unrelated, and unproven.'] },
-    { id: 'q4', ch: 2, type: 'mc', q: 'Substitute $f(n) = 2^{n}$. What is $f(n) · log_{2} f(n)$?', o: ['$n · 2^{n}$', '$2^{n} + n$', '$2^{2n}$', '$n^{2}$'], a: 0,
+    { id: 'q4', ch: 0, type: 'mc', q: 'Substitute $f(n) = 2^{n}$. What is $f(n) · log_{2} f(n)$?', o: ['$n · 2^{n}$', '$2^{n} + n$', '$2^{2n}$', '$n^{2}$'], a: 0,
       ex: ['Yes: $log_{2}(2^{n}) = n$, so $2^{n} · n$.', 'The parts are multiplied.', 'That would be $f(n)^{2}$.', 'The $2^{n}$ factor is missing.'] },
-    { id: 'q5', ch: 3, type: 'mc', q: 'What does $M(⟨M⟩)$ mean?', o: ['Run $M$ on its own description', 'Encode $M$ twice', 'Run $M$ forever', 'The language of $M$'], a: 0,
+    { id: 'q5', ch: 1, type: 'mc', q: 'What does $M(⟨M⟩)$ mean?', o: ['Run $M$ on its own description', 'Encode $M$ twice', 'Run $M$ forever', 'The language of $M$'], a: 0,
       ex: ['Right: $⟨M⟩$ is just a string, used as input.', 'No encoding happens here.', 'Nothing says it loops.', 'That is $L(M)$.'] },
-    { id: 'q6', ch: 3, type: 'tf', q: 'Two deciders that disagree on a single input decide different languages.', a: true,
+    { id: 'q6', ch: 5, type: 'tf', q: 'Two deciders that disagree on a single input decide different languages.', a: true,
       ex: 'True. That input belongs to one language and not the other.' },
     { id: 'q7', ch: 5, type: 'diag', q: 'Build D’s row: for each machine, make D disagree on that machine’s own description. Click D’s cells to set A or R.' },
-    { id: 'q8', ch: 4, type: 'mc', q: 'In Cantor’s construction, why does the new list differ from list 3?', o: ['It has the opposite bit at spot 3', 'It differs at every spot', 'List 3 is shorter', 'It might not differ'], a: 0,
+    { id: 'q8', ch: 1, type: 'mc', q: 'In Cantor’s construction, why does the new list differ from list 3?', o: ['It has the opposite bit at spot 3', 'It differs at every spot', 'List 3 is shorter', 'It might not differ'], a: 0,
       ex: ['Yes: spot 3 of list 3 was flipped.', 'Only one spot is guaranteed, and that is enough.', 'All lists have the same length.', 'The diagonal guarantees a difference.'] },
     { id: 'q9', ch: 5, type: 'mc', q: 'Does D need an algorithm that picks out which machines use $O(f(n))$ space?', o: ['No: every description gets inputs, and each small-space decider is defeated on long padded inputs', 'Yes, it filters them first', 'Yes, or D would use too much space', 'Only for looping machines'], a: 0,
       ex: ['Exactly.', 'No filtering is needed or performed.', 'D’s fence and cutoff already bound its own space.', 'Loops are handled by the step counter, not by filtering.'] },
-    { id: 'q10', ch: 6, type: 'mc', q: '$M$ rejects $⟨M⟩10^{50}$ within the limits. D…', o: ['accepts', 'rejects', 'loops', 'outputs whatever $M$ outputs'], a: 0,
+    { id: 'q10', ch: 5, type: 'mc', q: '$M$ rejects $⟨M⟩10^{50}$ within the limits. D…', o: ['accepts', 'rejects', 'loops', 'outputs whatever $M$ outputs'], a: 0,
       ex: ['Yes: $b = 0$, so D outputs $1 − b = 1$.', 'That would agree with M.', 'D always halts.', 'D flips the answer.'] },
-    { id: 'q11', ch: 6, type: 'mc', q: '$M$ is still running when D’s step counter reaches the cutoff. D…', o: ['rejects, without any flip', 'accepts, by flipping', 'keeps waiting', 'outputs M’s eventual answer'], a: 0,
+    { id: 'q11', ch: 4, type: 'mc', q: '$M$ is still running when D’s step counter reaches the cutoff. D…', o: ['rejects, without any flip', 'accepts, by flipping', 'keeps waiting', 'outputs M’s eventual answer'], a: 0,
       ex: ['Right. Hitting a limit means reject.', 'There is no answer to flip.', 'D must halt.', 'D never sees it.'] },
-    { id: 'q12', ch: 7, type: 'num', q: 'Take $f(n) = n$. How many cells does D’s fence $n log_{2} n$ have at $n = 16$?', ans: 64, hint: 'Compute $16 × log_{2} 16$, and $log_{2} 16 = 4$.',
+    { id: 'q12', ch: 3, type: 'num', q: 'Take $f(n) = n$. How many cells does D’s fence $n log_{2} n$ have at $n = 16$?', ans: 64, hint: 'Compute $16 × log_{2} 16$, and $log_{2} 16 = 4$.',
       ex: '$16 × log_{2} 16 = 16 × 4 = 64$.' },
-    { id: 'q13', ch: 7, type: 'num', q: '$M$ needs $5n$ cells and D has $n log_{2} n$. What is the smallest power of two $n$ with $n log_{2} n ≥ 5n$?', ans: 32, hint: 'Divide both sides by $n$ first.',
+    { id: 'q13', ch: 3, type: 'num', q: '$M$ needs $5n$ cells and D has $n log_{2} n$. What is the smallest power of two $n$ with $n log_{2} n ≥ 5n$?', ans: 32, hint: 'Divide both sides by $n$ first.',
       ex: 'Divide by $n$: $log_{2} n ≥ 5$, so $n ≥ 2^{5} = 32$. At 32 both are 160.' },
-    { id: 'q14', ch: 7, type: 'mc', q: 'Why does D’s input end with zeros?', o: ['To make it long enough for M to fit and finish, without changing M', 'To make M accept', 'To shorten the simulation', 'Because D cannot read ones'], a: 0,
+    { id: 'q14', ch: 3, type: 'mc', q: 'Why does D’s input end with zeros?', o: ['To make it long enough for M to fit and finish, without changing M', 'To make M accept', 'To shorten the simulation', 'Because D cannot read ones'], a: 0,
       ex: ['Yes: length grows, the machine stays the same.', 'Padding does not control M’s answer.', 'It makes the input longer, not the work shorter.', 'D reads any symbol.'] },
-    { id: 'q15', ch: 8, type: 'num', q: 'How many bits does it take to write 1024 in binary?', ans: 11, hint: '$1024 = 2^{10}$. How many binary digits does $2^{10}$ have?',
+    { id: 'q15', ch: 4, type: 'num', q: 'How many bits does it take to write 1024 in binary?', ans: 11, hint: '$1024 = 2^{10}$. How many binary digits does $2^{10}$ have?',
       ex: '$1024 = 2^{10}$ is a 1 followed by ten 0s: 11 bits.' },
-    { id: 'q16', ch: 8, type: 'mc', q: 'Counting up to $2^{f(n) log f(n)}$ steps needs how much memory?', o: ['$O(f(n) log f(n))$ bits', '$2^{f(n) log f(n)}$ cells', '$O(1)$', '$O(n^{2})$'], a: 0,
+    { id: 'q16', ch: 4, type: 'mc', q: 'Counting up to $2^{f(n) log f(n)}$ steps needs how much memory?', o: ['$O(f(n) log f(n))$ bits', '$2^{f(n) log f(n)}$ cells', '$O(1)$', '$O(n^{2})$'], a: 0,
       ex: ['Yes: $log_{2}$ of the value.', 'That is the count, not its number of digits.', 'The counter grows with $n$.', 'Unrelated to the bound.'] },
-    { id: 'q17', ch: 9, type: 'order', q: 'Put the seven lines of the Claim 1 proof in order. Tap them one by one.' },
-    { id: 'q18', ch: 9, type: 'mc', q: 'The proof reaches $b = 1 − b$. Why is that impossible?', o: ['$b$ is 0 or 1, and both make it false', '$b$ must be 2', 'D never halts', '$M_{k}$ loops'], a: 0,
+    { id: 'q17', ch: 6, type: 'order', q: 'Put the seven lines of the Claim 1 proof in order. Tap them one by one.' },
+    { id: 'q18', ch: 6, type: 'mc', q: 'The proof reaches $b = 1 − b$. Why is that impossible?', o: ['$b$ is 0 or 1, and both make it false', '$b$ must be 2', 'D never halts', '$M_{k}$ loops'], a: 0,
       ex: ['Right: $0 = 1$ and $1 = 0$ are false.', 'A bit is 0 or 1.', 'D always halts.', '$M_{k}$ is a decider.'] },
-    { id: 'q19', ch: 10, type: 'mc', q: 'Simplify $O(f log f) + O(f log f) + O(f) + O(log n)$, given $f(n) ≥ log n$.', o: ['$O(f log f)$', '$O(f^{2})$', '$O(2 f log f + f)$, nothing simpler', '$O(log n)$'], a: 0,
+    { id: 'q19', ch: 7, type: 'mc', q: 'Simplify $O(f log f) + O(f log f) + O(f) + O(log n)$, given $f(n) ≥ log n$.', o: ['$O(f log f)$', '$O(f^{2})$', '$O(2 f log f + f)$, nothing simpler', '$O(log n)$'], a: 0,
       ex: ['Yes: constants and smaller terms vanish.', 'Nothing here is squared.', 'Correct but not simplified: constants drop.', 'That is the smallest term.'] },
-    { id: 'q20', ch: 11, type: 'mc', q: 'Substitute $f(n) = log n$. The theorem gives…', o: ['$L ⊊ SPACE(log n · log log n)$', '$L = PSPACE$', '$P ⊊ NP$', '$NL ⊊ L$'], a: 0,
+    { id: 'q20', ch: 9, type: 'mc', q: 'Substitute $f(n) = log n$. The theorem gives…', o: ['$L ⊊ SPACE(log n · log log n)$', '$L = PSPACE$', '$P ⊊ NP$', '$NL ⊊ L$'], a: 0,
       ex: ['Yes; chaining with $⊆ SPACE(n) ⊆ PSPACE$ gives $L ⊊ PSPACE$.', 'The theorem proves the opposite.', 'Hierarchy says nothing about P vs NP.', 'NL contains L.'] },
-    { id: 'q21', ch: 12, type: 'tf', q: 'The space hierarchy theorem proves P ≠ NP.', a: false,
+    { id: 'q21', ch: 9, type: 'tf', q: 'The space hierarchy theorem proves P ≠ NP.', a: false,
       ex: 'False. P and NP share a resource bound and differ in determinism; this diagonal needs a gap in the amount of a resource.' }
   ];
   HS.Q = Q;
@@ -131,7 +131,7 @@
     el.innerHTML = `<p class="kick">Your result</p><h2 class="pq-q">${right} of ${Q.length} right first time</h2>
       <div class="pbar"><span style="width:${(right / Q.length) * 100}%"></span></div>
       ${skipped.length ? `<p class="muted">${skipped.length} question${skipped.length > 1 ? 's' : ''} not answered yet.</p>` : ''}
-      ${chs.length ? '<h3>Recommended scenes to review</h3><div class="row">' + chs.map(c => `<button type="button" data-ch="${c}">Chapter ${c + 1}: ${fmt(HS.ch[c].title)}</button>`).join('') + '</div>' : '<p class="fb ok">Nothing to review. You are ready for the exam notes.</p>'}
+      ${chs.length ? '<h3>Recommended scenes to review</h3><div class="row">' + chs.map(c => `<button type="button" data-ch="${c}">Scene ${c + 1}: ${fmt(HS.ch[c].title)}</button>`).join('') + '</div>' : '<p class="fb ok">Nothing to review. You are ready for the exam notes.</p>'}
       <div class="row pnav">${missed.length ? '<button type="button" id="pretry" class="primary">Retry the ones I missed</button>' : ''}<button type="button" id="pagain" class="ghost">Start over</button><button type="button" id="pnotes" class="ghost">Open Exam notes</button></div>`;
     el.querySelectorAll('[data-ch]').forEach(b => (b.onclick = () => HS.app.setMode('learn', { ch: +b.dataset.ch, si: 0 })));
     const rt = el.querySelector('#pretry'); if (rt) rt.onclick = () => { S.retry = true; S.list = missed.map(q => q.id); S.i = 0; render(); };

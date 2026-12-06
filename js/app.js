@@ -10,6 +10,9 @@
   store.load();
   const D = store.data;
   const totalSteps = HS.ch.reduce((a, c) => a + c.steps.length, 0);
+  const LINES = []; HS.ch.forEach((c, ch) => c.steps.forEach((s, si) => { if (s.exam) LINES.push({ ch, si, exam: s.exam, n: LINES.length + 1 }); }));
+  HS.LINES = LINES;
+  const seenStep = (ch, si) => !!(D.seen[ch] && D.seen[ch][si]);
 
   /* ---------- stage ---------- */
   function mount(id, params, learn, force) {
@@ -49,23 +52,26 @@
     const s = step();
     A.extra = null; hush();
     mount(s.sc, s.p, !s.auto);
+    A.stepSt = cur.st;
     if (s.enter) s.enter(cur.st, api);
     if (how === 'jump') { A.seg = null; A.t = s.t; } else play(startOf(C, A.si), s.t);
     (D.seen[A.ch] = D.seen[A.ch] || {})[A.si] = 1;
     D.last = { ch: A.ch, si: A.si }; store.save();
-    setView(s.focus); renderPanel(); renderNav(); setHash();
-    if (A.narr) speak(plain(s.title) + '. ' + plain(s.text) + (s.eq ? ' ' + plain(s.eq) : ''));
+    setView(s.focus); renderPanel(); renderProof(); renderNav(); setHash();
+    if (A.narr) speak(stepSpeech(s));
   }
   const api = {
     play: (a, b) => play(a, b),
-    replay: () => { const C = HS.ch[A.ch]; play(startOf(C, A.si), step().t); },
-    remount: extra => { const s = step(); A.extra = extra; mount(s.sc, Object.assign({}, s.p, extra), true, true); play(0, cur.sc.dur); renderAct(); },
+    replay: () => { const C = HS.ch[A.ch], s = step(); if (mount(s.sc, Object.assign({}, s.p, A.extra || {}), !s.auto)) { A.stepSt = cur.st; if (s.enter) s.enter(cur.st, api); renderAct(); } setView(s.focus); play(startOf(C, A.si), s.t); },
+    remount: extra => { const s = step(); A.extra = extra; mount(s.sc, Object.assign({}, s.p, extra), true, true); A.stepSt = cur.st; setView(s.focus); play(0, cur.sc.dur); renderAct(); },
+    show: (id, p) => { mount(id, p || {}, false, true); setView(null); play(0, cur.sc.dur); },
+    openProof: () => openProof(),
     claim: n => { D.claims[n] = 1; store.save(); },
     redraw: () => renderAct()
   };
   HS.app = { redraw: () => { renderAct(); if (cur) cur.render(A.t, performance.now()); }, setMode: (m, o) => setMode(m, o) };
 
-  const HELP = [['simple', 'Explain this simply'], ['why', 'Why are we doing this?'], ['num', 'Show a numerical example'], ['sym', 'Explain the symbols'], ['formal', 'Show the formal statement']];
+  const stepSpeech = s => (s.say ? s.say : plain(s.title) + '. ' + plain(s.mean));
   function checklist() {
     const c = n => D.claims[n] ? 'done' : '';
     return `<div class="ckl" aria-label="Proof checklist"><span class="${c(1)}">${D.claims[1] ? '✓' : '○'} ${fmt('Claim 1: $L(D) ∉ SPACE(f(n))$')}</span><span class="${c(2)}">${D.claims[2] ? '✓' : '○'} ${fmt('Claim 2: $L(D) ∈ SPACE(f(n) log f(n))$')}</span></div>`;
@@ -73,17 +79,24 @@
   function renderPanel() {
     const C = HS.ch[A.ch], s = step(), box = $('#lpanel');
     let html = '';
-    if (A.ch >= 2 && A.ch <= 10 && !(A.ch === 2 && A.si < C.steps.length - 1)) html += checklist();
-    html += `<p class="kick">Chapter ${A.ch + 1} · ${fmt(C.title)}</p><h2 id="stitle">${fmt(s.title)}</h2>`;
-    if (s.eq) html += `<div class="eq">${fmt(s.eq)}</div>`;
-    html += `<div class="txt">${fmt(s.text)}</div><div id="act" class="act"></div>`;
-    const hs = HELP.filter(([k]) => s[k]).map(([k, l]) => [l, s[k]]).concat(s.extra || []);
-    html += '<div class="helpers">' + hs.map(([l], i) => `<button type="button" class="chip" data-h="${i}" aria-expanded="false" aria-controls="reveal">${l}</button>`).join('') + '<button type="button" class="chip" id="hreplay">Repeat this animation</button></div><div id="reveal" class="reveal" hidden></div>';
+    if ((A.ch === 0 && A.si >= 3) || (A.ch >= 1 && A.ch <= 8)) html += checklist();
+    html += `<p class="kick">Scene ${A.ch + 1} of ${HS.ch.length} · Step ${A.si + 1} of ${C.steps.length} · ${fmt(C.title)}</p><h2 id="stitle">${fmt(s.title)}</h2>`;
+    html += s.exam ? `<section class="exam" aria-label="What to write in the exam"><p class="lbl">What to write in the exam</p><div class="examtxt">${fmt(s.exam)}</div></section>`
+      : '<section class="exam rev"><p class="lbl">Revision step</p><div class="examtxt">Nothing new to write: this step checks your understanding.</div></section>';
+    html += `<p class="lbl">What does this mean?</p><div class="txt">${fmt(s.mean)}</div>`;
+    html += `<p class="lbl">Why do we need this step?</p><div class="txt">${fmt(s.why)}</div>`;
+    if (s.act) html += '<p class="lbl">Visual demonstration: try it</p>';
+    html += '<div id="act" class="act"></div>';
+    if (s.say) html += `<details class="script" ${D.script ? 'open' : ''}><summary>What to say while presenting</summary><p>${fmt(s.say)}</p></details>`;
+    const hs = s.more || [];
+    html += '<div class="helpers">' + (hs.length ? '<span class="lbl inl">Explain more:</span>' : '') + hs.map(([l], i) => `<button type="button" class="chip" data-h="${i}" aria-expanded="false" aria-controls="reveal">${l}</button>`).join('') + '<button type="button" class="chip" id="hreplay">Repeat this animation</button></div><div id="reveal" class="reveal" hidden></div>';
     if (s.check) html += checkHTML(s.check);
     html += '<div class="row botnav"><button type="button" data-bn="p">← Previous</button><button type="button" data-bn="n" class="primary">Next →</button></div>';
     box.innerHTML = html;
+    box.scrollTop = 0; const sd = box.closest('.side'); if (sd) sd.scrollTop = 0;
     box.querySelector('[data-bn=p]').onclick = () => { prev(); window.scrollTo({ top: 0 }); };
     box.querySelector('[data-bn=n]').onclick = () => { next(); window.scrollTo({ top: 0 }); };
+    const sc = box.querySelector('details.script'); if (sc) sc.ontoggle = () => { D.script = sc.open ? 1 : 0; store.save(); };
     box.querySelectorAll('[data-h]').forEach(b => (b.onclick = () => {
       const r = $('#reveal'), open = b.getAttribute('aria-expanded') === 'true';
       box.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-expanded', 'false'));
@@ -98,9 +111,9 @@
     $('#ldots').innerHTML = C.steps.map((x, i) => `<span class="${i < A.si ? 'past' : i === A.si ? 'now' : ''}"></span>`).join('');
     $('#lprev').disabled = A.ch === 0 && A.si === 0;
     const lastStep = A.si === n - 1;
-    $('#lnext').textContent = lastStep ? (A.ch === HS.ch.length - 1 ? 'Go to Practice →' : 'Next chapter →') : 'Next step →';
+    $('#lnext').textContent = lastStep ? (A.ch === HS.ch.length - 1 ? 'Go to Practice →' : 'Next scene →') : 'Next step →';
     $('#lcap').textContent = plain(s.title);
-    stage.setAttribute('aria-label', plain(C.title) + ': ' + plain(s.title) + '. ' + plain(s.text));
+    stage.setAttribute('aria-label', plain(C.title) + ': ' + plain(s.title) + '. ' + plain(s.mean));
     updProg();
   }
   function renderAct() {
@@ -108,10 +121,52 @@
     if (!box || A.mode !== 'learn') return;
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.textContent : null;
     box.textContent = '';
-    if (s.act) s.act(box, cur.st, api);
+    if (s.act) s.act(box, A.stepSt, api);
     box.hidden = !s.act;
     if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.textContent === keep); if (b) b.focus(); }
   }
+
+  /* ---------- Building Our Proof ---------- */
+  const visLines = () => LINES.filter(L => seenStep(L.ch, L.si) || (L.ch === A.ch && L.si === A.si));
+  function linesHTML(list, big) {
+    let out = '', last = -1;
+    list.forEach(L => {
+      if (L.ch !== last) { if (last >= 0) out += '</ol>'; out += `<p class="pgh">Scene ${L.ch + 1} · ${fmt(HS.ch[L.ch].title)}</p><ol class="pl">`; last = L.ch; }
+      const now = L.ch === A.ch && L.si === A.si;
+      out += `<li value="${L.n}" class="${now ? 'now' : ''}"><button type="button" data-ch="${L.ch}" data-si="${L.si}" ${now ? 'aria-current="step"' : ''} title="Revisit this step">${fmt(L.exam)}</button></li>`;
+    });
+    return out + (last >= 0 ? '</ol>' : '');
+  }
+  function renderProof() {
+    const box = $('#proof'); if (!box) return;
+    const vis = visLines(), done = vis.length === LINES.length && seenStep(LINES[LINES.length - 1].ch, LINES[LINES.length - 1].si);
+    $('#pcount').textContent = `${vis.length} of ${LINES.length} lines`;
+    const body = $('#plist');
+    body.innerHTML = linesHTML(D.proofMin ? vis.filter(L => L.ch === A.ch && L.si === A.si) : vis) + (done ? '<p class="pdone">✓ Your proof is complete. Open the full view to read or copy it.</p>' : '');
+    body.hidden = false;
+    $('#pmin').textContent = D.proofMin ? 'Show all' : 'Current only';
+    $('#pmin').setAttribute('aria-pressed', D.proofMin ? 'true' : 'false');
+    const nowEl = body.querySelector('li.now');
+    if (nowEl) body.scrollTop = Math.max(0, nowEl.offsetTop - body.clientHeight / 2 + nowEl.offsetHeight / 2);
+  }
+  function proofText() { return visLines().map(L => L.n + '. ' + plain(L.exam)).join('\n'); }
+  function openProof() {
+    const m = $('#pmodal'), vis = visLines(), left = LINES.length - vis.length;
+    $('#pmbody').innerHTML = linesHTML(vis, true) + (left ? `<p class="muted">${left} more line${left > 1 ? 's' : ''} will appear as you continue the lesson.</p>` : '<p class="pdone">✓ Complete: this is an exam-ready proof of the space hierarchy theorem.</p>');
+    $('#pmmsg').textContent = '';
+    m.hidden = false; $('#pmclose').focus();
+  }
+  function closeProof() { $('#pmodal').hidden = true; }
+  const onLine = e => { const b = e.target.closest('[data-ch]'); if (!b) return; closeProof(); if (A.mode !== 'learn') setMode('learn', { ch: +b.dataset.ch, si: +b.dataset.si }); else lgo(+b.dataset.ch, +b.dataset.si, 'fwd'); };
+  $('#plist').onclick = onLine; $('#pmbody').onclick = onLine;
+  $('#pfull').onclick = openProof; $('#pmclose').onclick = closeProof;
+  $('#pmodal').onclick = e => { if (e.target.id === 'pmodal') closeProof(); };
+  $('#pmin').onclick = () => { D.proofMin = D.proofMin ? 0 : 1; store.save(); renderProof(); };
+  $('#pmcopy').onclick = () => {
+    const t = proofText(), msg = $('#pmmsg');
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#pmbody')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); msg.textContent = 'Text selected: press Ctrl+C (or ⌘C) to copy.'; };
+    try { navigator.clipboard.writeText(t).then(() => { msg.textContent = 'Copied to clipboard.'; }, fallback); } catch (e) { fallback(); }
+  };
   function checkHTML(c) {
     return `<div class="check" role="group" aria-label="Check your understanding"><p class="rh">Quick check</p><p class="q">${fmt(c.q)}</p><div class="opts">${c.o.map((o, i) => `<button type="button" data-i="${i}">${fmt(o)}</button>`).join('')}</div><p class="fb" role="status" hidden></p></div>`;
   }
@@ -181,8 +236,8 @@
   function renderNav() {
     const nav = $('#pills');
     if (A.mode === 'learn') {
-      nav.innerHTML = HS.ch.map((c, i) => { const seen = Object.keys(D.seen[i] || {}).length, done = seen >= c.steps.length; return `<button type="button" data-i="${i}" class="${i === A.ch ? 'on' : ''} ${done ? 'done' : ''}" aria-label="Chapter ${i + 1}: ${plain(c.title)}${done ? ' (completed)' : ''}" ${i === A.ch ? 'aria-current="step"' : ''} title="${plain(c.title)}">${i + 1}</button>`; }).join('');
-      $('#navtitle').innerHTML = `Chapter ${A.ch + 1}: ` + fmt(HS.ch[A.ch].title);
+      nav.innerHTML = HS.ch.map((c, i) => { const seen = Object.keys(D.seen[i] || {}).length, done = seen >= c.steps.length; return `<button type="button" data-i="${i}" class="${i === A.ch ? 'on' : ''} ${done ? 'done' : ''}" aria-label="Scene ${i + 1}: ${plain(c.title)}${done ? ' (completed)' : ''}" ${i === A.ch ? 'aria-current="step"' : ''} title="${plain(c.title)}">${i + 1}</button>`; }).join('');
+      $('#navtitle').innerHTML = `Scene ${A.ch + 1}: ` + fmt(HS.ch[A.ch].title);
     } else {
       nav.innerHTML = HS.watch.map(([id], i) => `<button type="button" data-i="${i}" class="${i === A.wi ? 'on' : ''}" aria-label="Scene ${i + 1}: ${plain(HS.sc[id].t)}" ${i === A.wi ? 'aria-current="step"' : ''} title="${plain(HS.sc[id].t)}">${i + 1}</button>`).join('');
       $('#navtitle').innerHTML = `Scene ${A.wi + 1}: ` + fmt(HS.sc[HS.watch[A.wi][0]].t);
@@ -232,7 +287,7 @@
   scrub.oninput = () => { A.t = +scrub.value; hush(); A.spoken = cueAt(A.t) - 1; cur.render(A.t, performance.now()); wdraw(); };
   $('#spd').onchange = e => { A.spd = +e.target.value; };
   const nb = $('#narr'); if (!SY) nb.hidden = true;
-  nb.onclick = () => { A.narr = !A.narr; nb.setAttribute('aria-pressed', A.narr); hush(); if (A.mode === 'watch') { A.spoken = cueAt(A.t) - 1; if (A.narr && !A.play) setPlay(true); } else if (A.narr) { const s = step(); speak(plain(s.title) + '. ' + plain(s.text)); } };
+  nb.onclick = () => { A.narr = !A.narr; nb.setAttribute('aria-pressed', A.narr); hush(); if (A.mode === 'watch') { A.spoken = cueAt(A.t) - 1; if (A.narr && !A.play) setPlay(true); } else if (A.narr) speak(stepSpeech(step())); };
   const ntb = $('#nt'); ntb.onclick = () => { A.notes = !A.notes; $('#wnotes').hidden = !A.notes; ntb.setAttribute('aria-pressed', A.notes); };
   const fsb = $('#fs'); fsb.onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else { const r = $('#app').requestFullscreen(); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
   $('#reset').onclick = () => { $('#resetbox').hidden = false; $('#resetyes').focus(); };
@@ -242,12 +297,15 @@
   document.addEventListener('keydown', e => {
     if (e.target.closest('input,select,textarea,summary') || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key, onBtn = e.target.closest('button');
+    if (k === 'Escape' && !$('#pmodal').hidden) { closeProof(); return; }
     if (k === 'Escape' && !$('#menu').hidden) { $('#menu').hidden = true; return; }
+    if (!$('#pmodal').hidden) return;
     if (A.mode === 'learn') {
       if (k === 'ArrowRight') { e.preventDefault(); next(); }
       else if (k === 'ArrowLeft') { e.preventDefault(); prev(); }
       else if ((k === 'r' || k === 'R') || (k === ' ' && !onBtn)) { e.preventDefault(); api.replay(); }
       else if (k === 'f' || k === 'F') fsb.click();
+      else if (k === 'p' || k === 'P') openProof();
     } else if (A.mode === 'watch') {
       if (k === ' ' && !onBtn) { e.preventDefault(); pb.click(); }
       else if (k === 'ArrowRight') { e.preventDefault(); wload(A.wi + 1); }

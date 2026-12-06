@@ -50,7 +50,7 @@
   /* Math markup: text between $...$ becomes styled math.
      Single letters (except O) are italicised; ^{..} and _{..} become sup/sub. */
   function mathify(s) {
-    s = s.replace(/\b([a-zA-NP-Z])\b/g, '<i>$1</i>');
+    s = s.replace(/(?<![A-Za-z0-9])([a-zA-NP-Z])(?![A-Za-z0-9])/g, '<i>$1</i>');
     let prev;
     do { prev = s; s = s.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>'); } while (s !== prev);
     return s;
@@ -63,7 +63,7 @@
   };
 
   /* Local progress (one viewer, one browser). Never required to work. */
-  const KEY = 'space-hierarchy-progress-v1';
+  const KEY = 'space-hierarchy-progress-v2';
   const blank = () => ({ v: 1, seen: {}, checks: {}, claims: {}, practice: {}, last: null });
   HS.store = {
     data: blank(),
