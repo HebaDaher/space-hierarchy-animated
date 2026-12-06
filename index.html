@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Hierarchy, Animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Mono:wght@500;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lecture you can present, calm and exact
+   IDEA a lecture video player: one stage, chapters, subtitles, presenter notes
+   PICTURE the 16:9 animated stage: tapes, the diagonal grid, machine D, drawn large
+   COLOUR white stage, oxford blue #1d3f8f for machines and accept, magenta #d10f58 for D and every flip
+   TYPE Red Hat Display on stage and titles, Red Hat Text for body, Red Hat Mono for tapes
+   LAYOUT blue title band, stage full width, subtitles and controls, chapter strip, tools and notes, then Q&A */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf7);--muted:light-dark(#56607e,#a3aed0);--panel:light-dark(#ffffff,#0c1736);--soft:light-dark(#e9edf6,#1a2852);--line:light-dark(#c9d1e3,#2c3d70);--a:light-dark(#1d3f8f,#7ea0ff);--on-a:light-dark(#ffffff,#06102c);--acc:light-dark(#d10f58,#ff5a95);--on-acc:light-dark(#ffffff,#1a0410);--band:#0b1f4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+a{color:var(--a)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,34px)}
+.top h1{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+.top p{margin:10px 0 0;color:#cdd7f4;max-width:70ch}
+.top kbd{font:600 14px 'Red Hat Mono',monospace;background:#1d3570;border-radius:6px;padding:1px 7px;color:#fff}
+</style>
+<header class="band top"><div class="in">
+<h1>Space Hierarchy, Animated</h1>
+<p>Problem 45, Lecture 16. <span id="tot">13 short scenes</span>, from zero to the full diagonal proof. <kbd>Space</kbd> plays, <kbd>←</kbd> <kbd>→</kbd> change scene, <kbd>F</kbd> full screen.</p>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 0}
+.stagewrap{overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+.stagebox{min-width:620px;aspect-ratio:16/9}
+#stage{display:block;width:100%;height:100%}
+#stage text{font-family:'Red Hat Display',system-ui,sans-serif}
+#stage .m{font-family:'Red Hat Mono',ui-monospace,monospace}
+#stage .b{font-weight:700}
+#stage .h{paint-order:stroke;stroke:var(--panel);stroke-width:10px;stroke-linejoin:round}
+.cap{min-height:3.1em;margin:14px 2px 4px;font-size:clamp(17px,1.7vw,21px);line-height:1.45;text-wrap:balance}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0 14px;border-bottom:1px solid var(--line)}
+button,select{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px 'Red Hat Text',sans-serif;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--a);color:var(--on-a);border-color:var(--a);min-width:100px}
+.ctl input[type=range]{flex:1 1 180px}
+input[type=range]{accent-color:var(--acc);height:44px;margin:0}
+.tm{font:500 14px 'Red Hat Mono',monospace;color:var(--muted);white-space:nowrap}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--a)}
+.chap{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;scroll-snap-type:x proximity}
+.chap button{flex:none;font-weight:500;scroll-snap-align:start}
+.chap button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.chap b{font-family:'Red Hat Mono',monospace;margin-right:6px}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;padding-bottom:28px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--panel)}
+.panel h3{font-size:21px;margin-bottom:10px}
+.panel .row{display:flex;flex-wrap:wrap;gap:8px}
+.hint{color:var(--muted);margin:0 0 12px}
+.panel label{display:block;font-weight:600}
+.panel input[type=range]{width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:'Red Hat Display',sans-serif;font-size:14px;color:var(--muted)}
+.notes ul{margin:0;padding-left:20px}.notes li{margin:6px 0}
+.player:fullscreen{background:var(--bg);padding:2vh 3vw;display:flex;flex-direction:column;justify-content:center}
+.player:fullscreen .stagebox{width:min(100%,calc((100vh - 190px)*16/9));margin:0 auto}
+@media(max-width:600px){.ctl .tm{order:9}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<main class="wrap">
+<div class="player" id="player">
+ <div class="stagewrap"><div class="stagebox">
+  <svg id="stage" viewBox="0 0 1600 900" role="img" aria-label="Animated scene">
+   <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker>
+   </defs>
+   <g id="sg"></g>
+  </svg>
+ </div></div>
+ <p id="cap" class="cap" aria-live="polite"></p>
+ <div class="ctl">
+  <button id="prev" aria-label="Previous scene">←</button>
+  <button id="play">❚❚ Pause</button>
+  <button id="next" aria-label="Next scene">→</button>
+  <input id="scrub" type="range" min="0" max="10" step="0.01" value="0" aria-label="Position in scene">
+  <span class="tm" id="tm">0:00 / 0:00</span>
+  <select id="spd" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  <button id="narr" aria-pressed="false">Narrate</button>
+  <button id="nt" aria-pressed="false">Presenter notes</button>
+  <button id="fs">Full screen</button>
+ </div>
+</div>
+<nav class="chap" id="chap" aria-label="Scenes"></nav>
+<section class="side">
+ <div class="panel" id="tools" hidden></div>
+ <div class="panel notes" id="notes" hidden></div>
+</section>
+</main>
+
+<style>
+.qa{background:var(--soft)}
+.qa h2{font-size:clamp(28px,3vw,36px);margin-bottom:16px}
+.qa .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;font-family:'Red Hat Display',sans-serif;font-size:18px;min-height:28px}
+details p{margin:8px 0 0}
+.qa table{background:var(--panel);border-radius:12px}
+.foot{color:var(--muted);font-size:15px;margin-top:24px}
+</style>
+<section class="band qa"><div class="in cols">
+ <div>
+  <h2>Defence Q&amp;A</h2>
+  <details><summary>Why does f have to be space-constructible?</summary><p>D must lay out its fence of f(n)·log f(n) cells before it simulates anything. Space-constructible means a machine, given 1ⁿ, can write f(n) using O(f(n)) space. Every usual bound (log n, n, n², 2ⁿ) qualifies. Without it, D would not know where to stop.</p></details>
+  <details><summary>Is the f · log f gap necessary?</summary><p>No. Space simulation only costs a constant factor. The sharper theorem (Sipser 9.3): for space-constructible f ≥ log n, some language is decidable in O(f) space but not in o(f) space. So SPACE(g) ⊊ SPACE(f) whenever g = o(f). The f vs f · log f form is one special case.</p></details>
+  <details><summary>Why doesn't this prove P ≠ NP?</summary><p>The diagonal needs a gap in the amount of a resource. P and NP both have polynomial time; they differ in determinism, not in the bound. The trick never compares deterministic with nondeterministic machines.</p></details>
+  <details><summary>What is the time hierarchy version?</summary><p>If t(n) ≥ n log n is time-constructible, some language is decidable in O(t) time but not in o(t / log t) time. Same proof: simulate M on ⟨M⟩10…0 with a clock and flip. The log factor pays for running the clock on a single tape.</p></details>
+  <details><summary>Which separations follow?</summary><p>NL ⊆ SPACE(log² n) by Savitch, and SPACE(log² n) ⊊ SPACE(n) ⊆ PSPACE, so NL ⊊ PSPACE (and L ⊊ PSPACE). PSPACE ⊊ EXPSPACE. From the time hierarchy, P ⊊ EXPTIME.</p></details>
+ </div>
+ <div>
+  <h2>The 12-minute class plan</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Time</th><th>Scenes</th><th>What to do</th></tr></thead>
+   <tbody>
+    <tr><td>1 min</td><td>1</td><td>Hook: is there any separation we can actually prove?</td></tr>
+    <tr><td>2 min</td><td>2–3</td><td>State the theorem; the bigger bound must grow strictly faster</td></tr>
+    <tr><td>3 min</td><td>4, 6, 7</td><td>Build D: enumerate, simulate in a fence, flip</td></tr>
+    <tr><td>3 min</td><td>5, 8, 9</td><td>Run the diagonal, pause on D's row, walk b = 1 − b, then D's space</td></tr>
+    <tr><td>2 min</td><td>10–11</td><td>Corollaries: L ⊊ PSPACE, NL ⊊ PSPACE, P ⊊ EXPTIME, NP ⊊ NEXPTIME</td></tr>
+    <tr><td>1 min</td><td>12–13</td><td>The limit: no P ≠ NP from hierarchy</td></tr>
+   </tbody>
+  </table></div>
+  <p class="foot">Built from the course page <a href="https://kermany.de/course/computability-and-complexity/tools/p45-hierarchy-diagonal.html">Problem 45 · Space hierarchy via diagonalization</a> (BCS 402). In the original animation D's row is gold; here it is magenta.</p>
+ </div>
+</div></section>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+function el(tag,a,p){const e=document.createElementNS(NS,tag);if(a)for(const k in a){const v=a[k];if(k==='text')e.textContent=v;else if(k==='fill'||k==='stroke')e.style[k]=v;else e.setAttribute(k,v)}if(p)p.appendChild(e);return e}
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sm=x=>x*x*(3-2*x);
+const P=(t,a,b)=>sm(cl((t-a)/(b-a)));
+const op=(e,v)=>{e.style.opacity=v};
+function T(g,x,y,s,size,o){return el('text',Object.assign({x,y,'font-size':size,fill:'var(--ink)',text:s},o||{}),g)}
+function lines(g,x,y,arr,size,lh,o){const t=el('text',Object.assign({x,y,'font-size':size,fill:'var(--ink)'},o||{}),g);arr.forEach((s,i)=>el('tspan',{x,dy:i?lh:0,text:s},t));return t}
+function spans(g,x,y,parts,size,o){const t=el('text',Object.assign({x,y,'font-size':size,fill:'var(--ink)'},o||{}),g);parts.forEach(([s,f])=>el('tspan',f?{text:s,fill:f}:{text:s},t));return t}
+const mid={'text-anchor':'middle'};
+const M=(o)=>Object.assign({},mid,o);
+let m5='acc',c6=6;
+const DATA='RAAARRARRARARAAAAAARARRRARARRRARAAAAAARRAARRARAAAAAARAAAAAAAARRA';
+
+const S=[
+/* 1 */{t:'The big question',h:'Which complexity classes can we prove are different?',dur:13,
+cues:[[0,'Complexity classes line up like this: each one contains the one before it.'],[2.5,'For every neighbouring pair, nobody knows if they are really different.'],[6,'But some gaps are proven. L is strictly inside PSPACE.'],[8.5,'And PSPACE is strictly inside EXPSPACE. The tool behind both is the space hierarchy theorem.']],
+notes:['About 1 min. Ask the hook question before pressing play: among all the open separations, is there one we can actually prove?','Every famous open problem (P vs NP, P vs PSPACE, L vs NL) asks whether two classes are equal.','Hierarchy theorems are unconditional: no assumptions needed.'],
+init(g){
+ const N=['L','NL','P','NP','PSPACE','EXPTIME','EXPSPACE'],X=i=>130+i*223,Y=400;
+ const nd=N.map((n,i)=>{const k=el('g',null,g);el('rect',{x:X(i)-88,y:Y-38,width:176,height:76,rx:14,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':3},k);T(k,X(i),Y+11,n,32,M({class:'b'}));return k});
+ const sub=[],q=[];
+ for(let i=0;i<6;i++){const m=(X(i)+X(i+1))/2;sub.push(T(g,m,Y+11,'⊆',32,M({fill:'var(--muted)'})));const k=el('g',null,g);el('circle',{cx:m,cy:Y-92,r:24,fill:'var(--soft)',stroke:'var(--line)','stroke-width':2},k);T(k,m,Y-81,'?',30,M({class:'b',fill:'var(--muted)'}));q.push(k)}
+ const arc=(a,b,cy)=>el('path',{d:`M${X(a)},${Y+40} Q${(X(a)+X(b))/2},${cy} ${X(b)},${Y+40}`,fill:'none',stroke:'var(--acc)','stroke-width':6,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'1 1'},g);
+ const a1=arc(0,4,Y+300),a2=arc(4,6,Y+240);
+ const l1=T(g,(X(0)+X(4))/2,Y+215,'L ⊊ PSPACE',34,M({class:'b h',fill:'var(--acc)'}));
+ const l2=T(g,(X(4)+X(6))/2,Y+185,'PSPACE ⊊ EXPSPACE',34,M({class:'b h',fill:'var(--acc)'}));
+ const lg=el('g',null,g);el('line',{x1:440,y1:790,x2:510,y2:790,stroke:'var(--acc)','stroke-width':6,'stroke-linecap':'round'},lg);T(lg,526,800,'proven different',28);el('circle',{cx:880,cy:790,r:20,fill:'var(--soft)',stroke:'var(--line)','stroke-width':2},lg);T(lg,880,800,'?',26,M({class:'b',fill:'var(--muted)'}));T(lg,914,800,'nobody knows yet',28);
+ return t=>{nd.forEach((k,i)=>op(k,P(t,.3+i*.25,.8+i*.25)));sub.forEach((k,i)=>op(k,P(t,.55+i*.25,1.05+i*.25)));q.forEach((k,i)=>op(k,P(t,2.6+i*.3,3+i*.3)));a1.style.strokeDashoffset=1-P(t,6,7.5);op(l1,P(t,7.2,7.8));a2.style.strokeDashoffset=1-P(t,8.5,10);op(l2,P(t,9.7,10.3));op(lg,P(t,10.5,11.2))}
+}},
+/* 2 */{t:'What space means',h:'Space = how many work cells a machine touches',dur:14,
+cues:[[0,'A machine reads its input and keeps its scratch work on a separate work tape.'],[2,'Space counts only the work cells it touches. Here: 4 cells for 16 input symbols.'],[8,'Budgets grow at very different speeds: log n, n, n².'],[11,'SPACE(f(n)) is every problem a machine can solve using O(f(n)) work cells.']],
+notes:['Start of the 2-min theorem statement.','The input tape is read-only and does not count. That is why sublinear bounds like log n make sense.','Point at the counter: 4 = log₂ 16.'],
+init(g){
+ const bits='0110100110101101',cw=60,x0=330,w='1011';
+ T(g,300,231,'input',30,{'text-anchor':'end',fill:'var(--muted)'});
+ for(let i=0;i<16;i++){el('rect',{x:x0+i*cw,y:190,width:cw,height:60,fill:'var(--soft)',stroke:'var(--line)','stroke-width':2},g);T(g,x0+i*cw+cw/2,231,bits[i],28,M({class:'m'}))}
+ T(g,x0+16*cw+24,231,'n = 16',30,{class:'b'});
+ T(g,300,401,'work tape',30,{'text-anchor':'end',fill:'var(--muted)'});
+ const wc=[],wt=[];
+ for(let i=0;i<20;i++){wc.push(el('rect',{x:x0+i*cw,y:360,width:cw,height:60,fill:'var(--panel)',stroke:'var(--line)','stroke-width':2},g));wt.push(T(g,x0+i*cw+cw/2,401,i<4?w[i]:'',28,M({class:'m b',fill:'var(--on-a)'})))}
+ const hd=el('path',{d:'M-18,26 L0,0 L18,26 Z',fill:'var(--acc)'},g);
+ const cnt=T(g,x0,500,'',32,{class:'b'});
+ const path=[0,1,2,1,0,1,2,3,2,1,0,1,2,3,3,2,1,0];
+ const bt=T(g,x0,566,'Budgets when n = 16',26,{fill:'var(--muted)'});
+ const B=[['log n',4],['n',16],['n²',256]].map(([l,v],i)=>{const y=590+i*90,k=el('g',null,g);T(k,300,y+36,l,32,{'text-anchor':'end',class:'b'});const r=el('rect',{x:x0,y,width:0,height:50,rx:6,fill:'var(--a)'},k);const W=v/256*1180;const lab=i<2?T(k,x0+W+16,y+36,v+' cells',28):T(k,x0+W-16,y+36,v+' cells',28,{'text-anchor':'end',class:'b',fill:'var(--on-a)'});return{k,r,W,lab}});
+ return t=>{
+  const f=(t-.8)*2.6,s=Math.floor(f),sc=cl(s,-1,path.length-1);
+  const vis=new Set(path.slice(0,sc+1));
+  wc.forEach((r,i)=>{r.style.fill=vis.has(i)?'var(--a)':'var(--panel)'});
+  wt.forEach((x,i)=>op(x,vis.has(i)?1:0));
+  const a=path[cl(s,0,path.length-1)],b=path[cl(s+1,0,path.length-1)],fr=s<0?0:cl(f-s);
+  hd.setAttribute('transform',`translate(${x0+(a+(b-a)*sm(fr)+.5)*cw},428)`);
+  cnt.textContent='work cells used: '+vis.size;op(cnt,P(t,1.5,2.2));
+  op(bt,P(t,8,8.6));
+  B.forEach((o,i)=>{const p=P(t,8.3+i*.8,9.3+i*.8);o.r.setAttribute('width',o.W*p);op(o.k,p>0?1:0);op(o.lab,P(t,9+i*.8,9.5+i*.8))});
+ }
+}},
+/* 3 */{t:'The theorem',h:'The space hierarchy theorem',dur:13,
+cues:[[0,'Every f-space problem is also an (f · log f)-space problem: more space never hurts.'],[4,'The theorem says the bigger box contains something new.'],[6,'We will build a machine D whose language sits in that gap.'],[8,'Two conditions: f(n) ≥ log n, and f is space-constructible, so a machine can measure out exactly f(n) cells.'],[11,'In short: SPACE(f) ⊊ SPACE(f · log f).']],
+notes:['Stress: the bigger bound must grow strictly faster, because log f(n) keeps growing.','Constructibility = D can lay out its fence. Without it the proof breaks (trap 2).','Sharper form (Sipser 9.3): SPACE(o(f)) ⊊ SPACE(f). The f · log f version is a special case.'],
+init(g){
+ const o=el('rect',{x:80,y:150,width:980,height:680,rx:40,fill:'var(--acc)','fill-opacity':.06,stroke:'var(--acc)','stroke-width':4},g);
+ const ol=T(g,120,212,'SPACE(f(n) · log f(n))',38,{class:'b',fill:'var(--acc)'});
+ const inn=el('g',null,g);el('rect',{x:140,y:260,width:520,height:520,rx:30,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':3},inn);T(inn,180,322,'SPACE(f(n))',38,{class:'b'});
+ const dots=el('g',null,g);let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<16;i++)el('circle',{cx:190+rnd()*420,cy:370+rnd()*370,r:11,fill:'var(--a)','fill-opacity':.55},dots);
+ const st=el('g',null,g);const pts=[];for(let i=0;i<10;i++){const r=i%2?20:48,a=-Math.PI/2+i*Math.PI/5;pts.push((870+r*Math.cos(a)).toFixed(1)+','+(500+r*Math.sin(a)).toFixed(1))}
+ el('polygon',{points:pts.join(' '),fill:'var(--acc)'},st);T(st,870,600,'L(D)',44,M({class:'b',fill:'var(--acc)'}));T(st,870,645,'decided by D',28,M({fill:'var(--muted)'}));
+ const cnd=el('g',null,g);T(cnd,1110,222,'The two conditions',30,{class:'b'});
+ el('rect',{x:1110,y:250,width:450,height:90,rx:16,fill:'var(--soft)'},cnd);T(cnd,1140,308,'f(n) ≥ log n',34,{class:'b'});
+ el('rect',{x:1110,y:370,width:450,height:200,rx:16,fill:'var(--soft)'},cnd);T(cnd,1140,425,'f is space-constructible',30,{class:'b'});
+ const ru=[];for(let i=0;i<9;i++)ru.push(el('rect',{x:1140+i*44,y:455,width:40,height:44,rx:4,fill:'var(--panel)',stroke:'var(--line)','stroke-width':2},cnd));
+ T(cnd,1140,545,'D can mark off exactly f(n) cells',24,{fill:'var(--muted)'});
+ const fm=el('g',null,g);T(fm,1110,670,'SPACE(f)',44,{class:'b'});spans(fm,1110,735,[['⊊ ','var(--acc)'],['SPACE(f · log f)']],44,{class:'b'});
+ return t=>{op(o,P(t,.2,1.2));op(ol,P(t,.6,1.4));op(inn,P(t,1.5,2.5));op(dots,P(t,2.6,3.4));
+  o.setAttribute('fill-opacity',.06+.16*P(t,4,4.8)*(1-P(t,5.4,6.4)));
+  const sp=P(t,6,6.8);op(st,sp);st.setAttribute('transform',`translate(870 500) scale(${.6+.4*sp}) translate(-870 -500)`);
+  op(cnd,P(t,8,8.8));ru.forEach((r,i)=>{r.style.fill=t>9+i*.15?'var(--a)':'var(--panel)'});op(fm,P(t,11,11.8))}
+}},
+/* 4 */{t:'Cantor warm-up',h:"Warm-up: Cantor's diagonal trick",dur:16.5,
+cues:[[0,'Here are six lists of bits. Can we write a list that is not any of them?'],[3,'Walk down the diagonal: read bit i of list i, and write the opposite.'],[11.5,'The new list differs from list i at spot i, for every i. So it is not in the table.'],[14.5,'That is the whole trick. Now swap the lists for machines.']],
+notes:['Start of the 3-min construction of D.','Ask a student to call out each diagonal bit before the animation flips it.'],
+init(g){
+ const R=['011010','110011','000101','101100','011001','111011'],cs=84,x0=560,y0=150;
+ const cells=[];
+ R.forEach((r,i)=>{T(g,x0-24,y0+i*cs+cs/2+11,'list '+(i+1),28,{'text-anchor':'end',fill:'var(--muted)'});[...r].forEach((b,j)=>{const k=el('g',null,g);el('rect',{x:x0+j*cs,y:y0+i*cs,width:cs,height:cs,fill:'var(--panel)',stroke:'var(--line)','stroke-width':2},k);T(k,x0+j*cs+cs/2,y0+i*cs+cs/2+13,b,36,M({class:'m'}));cells.push(k)})});
+ const ring=el('rect',{width:cs-6,height:cs-6,rx:10,fill:'none',stroke:'var(--acc)','stroke-width':6},g);
+ const ny=y0+6*cs+40;
+ const nl=T(g,x0-24,ny+cs/2+11,'new',30,{'text-anchor':'end',class:'b',fill:'var(--acc)'});
+ const nc=[];for(let j=0;j<6;j++){const k=el('g',null,g);el('rect',{x:x0+j*cs,y:ny,width:cs,height:cs,fill:'var(--acc)',stroke:'var(--panel)','stroke-width':2},k);T(k,x0+j*cs+cs/2,ny+cs/2+13,R[j][j]==='0'?'1':'0',36,M({class:'m b',fill:'var(--on-acc)'}));nc.push(k)}
+ const df=R.map((r,i)=>T(g,x0+6*cs+30,y0+i*cs+cs/2+10,'≠ at spot '+(i+1),28,{fill:'var(--acc)',class:'b'}));
+ return t=>{
+  cells.forEach((k,i)=>op(k,P(t,.2+Math.floor(i/6)*.3,.6+Math.floor(i/6)*.3)));
+  const f=(t-3)/1.5,c=Math.floor(f);
+  if(f>=0&&c<6){ring.setAttribute('x',x0+c*cs+3);ring.setAttribute('y',y0+c*cs+3);op(ring,1)}else op(ring,0);
+  op(nl,P(t,2.8,3.2));nc.forEach((k,j)=>op(k,P(t,3.6+j*1.5,4+j*1.5)));
+  df.forEach((d,i)=>op(d,P(t,11.5+i*.4,11.9+i*.4)));
+  for(let i=0;i<6;i++)cells[i*6+i].firstChild.style.fill=t>=3+i*1.5?'var(--soft)':'var(--panel)';
+ }
+}},
+/* 5 */{t:'The diagonal',h:'Same trick, with machines',dur:27,
+cues:[[0,'Rows: every machine that runs in O(f) space. Columns: the machines’ own descriptions, used as inputs. A = accepts, R = rejects.'],[4,'D walks down the diagonal: machine i, run on its own description.'],[5,'Then D gives the opposite answer on that same input.'],[23.2,'D’s row differs from every row. So no machine on the list decides D’s language.']],
+notes:['Rows are only the machines that run in O(f) space; columns are inputs ⟨Mj⟩.','Pause when D’s magenta row is complete (on the course page it is the gold row). Ask: is D one of the rows?','The real input is ⟨Mi⟩ padded with 10…0; scenes 6 and 7 explain why.'],
+init(g){
+ const cs=70,x0=360,y0=170,n=8;
+ const cell=(x,y,v,p,d)=>{const k=el('g',null,p);el('rect',{x,y,width:cs,height:cs,fill:d?'var(--acc)':(v==='A'?'var(--a)':'var(--soft)'),stroke:'var(--panel)','stroke-width':3},k);T(k,x+cs/2,y+cs/2+11,v,30,M({class:'m b',fill:d?'var(--on-acc)':(v==='A'?'var(--on-a)':'var(--ink)')}));return k};
+ const hd=el('g',null,g);for(let j=0;j<n;j++)T(hd,x0+j*cs+cs/2,y0-16,`⟨M${j+1}⟩`,24,M({fill:'var(--muted)',class:'m'}));
+ const rows=[];for(let i=0;i<n;i++){const k=el('g',null,g);T(k,x0-18,y0+i*cs+cs/2+10,'M'+(i+1),28,{'text-anchor':'end',class:'b'});for(let j=0;j<n;j++)cell(x0+j*cs,y0+i*cs,DATA[i*8+j],k);rows.push(k)}
+ const dy=y0+n*cs+26;
+ const dl=T(g,x0-18,dy+cs/2+11,'D',34,{'text-anchor':'end',class:'b',fill:'var(--acc)'});
+ const dc=[];for(let j=0;j<n;j++)dc.push(cell(x0+j*cs,dy,DATA[j*8+j]==='A'?'R':'A',g,1));
+ const ln=el('line',{stroke:'var(--acc)','stroke-width':4,'stroke-dasharray':'8 8'},g);
+ const ring=el('rect',{width:cs,height:cs,rx:8,fill:'none',stroke:'var(--acc)','stroke-width':7},g);
+ const px=1010;
+ const leg=el('g',null,g);cell(px,220,'A',leg);T(leg,px+90,266,'accepts',32);cell(px,310,'R',leg);T(leg,px+90,356,'rejects',32);
+ const pn=el('g',null,g);const p1=T(pn,px,260,'',40,{class:'b'}),p2=T(pn,px,320,'',34),p3=T(pn,px,430,'',40,{class:'b',fill:'var(--acc)'}),p4=T(pn,px,490,'',34,{fill:'var(--acc)'});
+ const fin=el('g',null,g);lines(fin,px,260,['D’s row differs','from every row.'],40,52,{class:'b',fill:'var(--acc)'});lines(fin,px,420,['So no machine on','the list decides L(D).'],32,44);lines(fin,px,560,['Yet D itself runs in','f · log f space.'],32,44,{fill:'var(--muted)'});
+ return t=>{
+  op(hd,P(t,.2,.8));rows.forEach((k,i)=>op(k,P(t,.3+i*.3,.8+i*.3)));op(dl,P(t,3,3.6));
+  const f=(t-4)/2.4,c=Math.floor(f),ph=f-c,act=f>=0&&c<n;
+  op(ring,act?1:0);op(ln,act&&ph>.3?1:0);
+  if(act){ring.setAttribute('x',x0+c*cs);ring.setAttribute('y',y0+c*cs);const lx=x0+c*cs+cs/2;ln.setAttribute('x1',lx);ln.setAttribute('x2',lx);ln.setAttribute('y1',y0+(c+1)*cs);ln.setAttribute('y2',dy)}
+  dc.forEach((k,j)=>op(k,f>=0&&(j<c||(j===c&&ph>=.42))?1:0));
+  op(leg,f<0?P(t,1,1.6):0);op(pn,act?1:0);
+  if(act){const v=DATA[c*8+c];p1.textContent=`M${c+1} on ⟨M${c+1}⟩`;p2.textContent=v==='A'?'accepts':'rejects';p3.textContent=`D on ⟨M${c+1}⟩`;p4.textContent=v==='A'?'rejects':'accepts';op(p3,ph>=.42?1:0);op(p4,ph>=.42?1:0)}
+  op(fin,P(t,4+n*2.4,4.6+n*2.4));
+ }
+}},
+/* 6 */{t:'Inside D',h:'Inside D: measure, simulate, flip',dur:19,
+cues:()=>[[0,'D first checks that the input is a machine description followed by a 1 and some zeros.'],[1.5,'Then it measures out its fence: f(n) · log f(n) cells. This is where space-constructibility is needed.'],[5,'Inside the fence, D simulates M and counts its steps, so a looping M cannot trap it.'],[13,{acc:'M accepted, so b = 1, and D outputs 1 − b = 0: reject.',rej:'M rejected, so b = 0, and D outputs 1 − b = 1: accept.',loop:'Too many steps means M must be looping. D stops and rejects.',hog:'M tried to use more cells than the fence. D stops and rejects.'}[m5]]],
+notes:['Use the four buttons under the stage: accepts, rejects, loops, too much space.','On the board, three lines: enumerate, simulate inside the fence, flip.','Why a step limit works: a machine using s cells has only 2^O(s) configurations, so running longer means it repeats one and loops.'],
+toolsTitle:'What if M…',
+tools:()=>'<p class="hint">Pick what M does on its own padded description, then watch D react.</p><div class="row">'+[['acc','M accepts'],['rej','M rejects'],['loop','M loops forever'],['hog','M uses too much space']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===m5}">${l}</button>`).join('')+'</div>',
+bind:(b,go)=>b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{m5=x.dataset.m;go()}),
+init(g){
+ const mode=m5,good=mode==='acc'||mode==='rej';
+ const SX=[60,440,820,1200],sw=340,sy=160,sh=170;
+ const ttl=['Read w','Measure','Simulate M','Flip'],sb=['is w = ⟨M⟩10…0 ?','mark off f · log f cells','count the steps','output 1 − b'];
+ el('line',{x1:990,y1:330,x2:990,y2:560,stroke:'var(--line)','stroke-width':4,'stroke-dasharray':'10 8'},g);
+ el('line',{x1:1370,y1:330,x2:1370,y2:560,stroke:'var(--line)','stroke-width':4,'stroke-dasharray':'10 8'},g);
+ const box=[],sub=[];
+ SX.forEach((x,i)=>{box.push(el('rect',{x,y:sy,width:sw,height:sh,rx:22,fill:'var(--panel)',stroke:'var(--line)','stroke-width':4},g));T(g,x+30,sy+62,(i+1)+'  '+ttl[i],36,{class:'b'});sub.push(T(g,x+30,sy+118,sb[i],26,{fill:'var(--muted)'}));if(i<3)el('line',{x1:x+sw+4,y1:sy+sh/2,x2:SX[i+1]-8,y2:sy+sh/2,stroke:'var(--muted)','stroke-width':4,'marker-end':'url(#ar)'},g)});
+ T(g,420,450,'D’s tape',26,{'text-anchor':'end',fill:'var(--muted)'});
+ const tc=[];for(let i=0;i<22;i++)tc.push(el('rect',{x:440+i*50,y:410,width:50,height:60,fill:'var(--panel)',stroke:'var(--line)','stroke-width':2},g));
+ const fen=el('g',null,g);const posts=[440,1240].map(x=>el('rect',{x:x-4,y:388,width:8,height:104,rx:3,fill:'var(--acc)'},fen));T(fen,840,380,'fence: f(n) · log f(n) cells',26,M({class:'b h',fill:'var(--acc)'}));
+ const rj=el('rect',{x:820,y:560,width:340,height:120,rx:20,fill:'var(--panel)',stroke:'var(--line)','stroke-width':4},g);T(g,990,612,'Reject',36,M({class:'b'}));T(g,990,652,'out of room or time',24,M({fill:'var(--muted)'}));
+ const ob=el('rect',{x:1200,y:560,width:340,height:120,rx:20,fill:'var(--panel)',stroke:'var(--line)','stroke-width':4},g);T(g,1370,605,'D outputs',26,M({fill:'var(--muted)'}));const ov=T(g,1370,655,mode==='acc'?'reject':'accept',40,M({class:'b',fill:'var(--acc)'}));
+ const tok=el('circle',{r:20,fill:'var(--acc)',stroke:'var(--panel)','stroke-width':5},g);
+ const BN={acc:['M accepts (b = 1), so D rejects','D always does the opposite of M on ⟨M⟩10…0'],rej:['M rejects (b = 0), so D accepts','D always does the opposite of M on ⟨M⟩10…0'],loop:['M never halts: the step limit catches it','D rejects instead of running forever'],hog:['M needs more cells than the fence','D rejects. On a longer padded input, M fits (scene 7)']}[mode];
+ const bn=el('g',null,g);T(bn,800,780,BN[0],38,M({class:'b'}));T(bn,800,830,BN[1],28,M({fill:'var(--muted)'}));
+ const pos={A:[230,330],B:[610,330],C:[990,330],F:[1370,330],R:[990,560],O:[1370,560]};
+ const route=[[0,'A'],[1.5,'A'],[3,'B'],[5,'B'],[6.5,'C'],[13,'C'],[14.5,good?'F':'R'],[15,good?'F':'R'],[16.2,good?'O':'R']];
+ const where=t=>{for(let i=0;i<route.length-1;i++){const[a,pa]=route[i],[b,pb]=route[i+1];if(t<=b){const f=sm(cl((t-a)/((b-a)||1)));return[pos[pa][0]+(pos[pb][0]-pos[pa][0])*f,pos[pa][1]+(pos[pb][1]-pos[pa][1])*f]}}return pos[route[route.length-1][1]]};
+ return t=>{
+  const [x,y]=where(t);tok.setAttribute('cx',x);tok.setAttribute('cy',y);
+  const on=t<1.5?0:t>=3&&t<5?1:t>=6.5&&t<13?2:good&&t>=14.5&&t<16.2?3:-1;
+  box.forEach((r,i)=>{r.style.stroke=i===on?'var(--acc)':'var(--line)'});
+  rj.style.stroke=!good&&t>=14.5?'var(--acc)':'var(--line)';ob.style.stroke=good&&t>=16.2?'var(--acc)':'var(--line)';op(ov,good&&t>=16.2?1:0);
+  op(fen,P(t,3,4.2));
+  const p=cl((t-6.5)/6),n=mode==='hog'?Math.round(p*20):mode==='loop'?Math.min(7,Math.round(p*14)):Math.round(p*9);
+  tc.forEach((r,i)=>{r.style.fill=i<n?(i<16?'var(--a)':'var(--acc)'):'var(--panel)'});
+  if(mode==='hog'&&n>16)posts.forEach(q=>op(q,Math.sin(t*14)>0?1:.25));
+  let s='count the steps';
+  if(t>=6.5){if(good)s=p<1?'steps: '+Math.round(p*1234).toLocaleString('en-US'):'halted, b = '+(mode==='acc'?1:0);else if(mode==='loop')s=p<1?'steps: '+Math.round(2**(p*20)).toLocaleString('en-US'):'step limit reached!';else s=n<=16?'steps: '+Math.round(p*700):'left the fence!'}
+  sub[2].textContent=s;sub[2].style.fill=t>=12.5&&!good?'var(--acc)':'var(--muted)';
+  op(bn,good?P(t,16.4,17):P(t,15,15.6));
+ }
+}},
+/* 7 */{t:'Why pad the input',h:'Why pad the input with zeros?',dur:14,
+cues:[[0,'D simulates M inside f · log f cells, but M may need c · f(n) cells, for some constant c.'],[3,'For short inputs, c · f(n) can be bigger than the fence.'],[7,'But log f(n) keeps growing and c does not. Past the crossing, D always has room.'],[10,'Padding with zeros gives every machine inputs as long as we like.']],
+notes:['Drag the c slider under the stage: the crossing moves right but never disappears.','This is exactly why the input is ⟨M⟩10…0 and not just ⟨M⟩.','Example uses f(n) = n. Any f with log f(n) → ∞ behaves the same way.'],
+toolsTitle:'Change M’s constant',
+tools:()=>`<label for="cc">c = <span id="ccv">${c6}</span> (M uses c · f(n) cells)</label><input id="cc" type="range" min="2" max="10" step="1" value="${c6}"><p class="hint">A bigger c pushes the crossing right. There is always a crossing.</p>`,
+bind:(b,go,re)=>{const r=b.querySelector('#cc'),v=b.querySelector('#ccv');r.oninput=()=>{c6=+r.value;v.textContent=c6;re()}},
+init(g){
+ const c=c6,Nm=2**(c+1.5),X0=140,X1=1040,Y0=780,Y1=170,ym=Nm*Math.log2(Nm)*1.05,nc=2**c;
+ const sx=n=>X0+(n/Nm)*(X1-X0),sy=v=>Y0-(v/ym)*(Y0-Y1),xc=sx(nc);
+ el('rect',{x:X0,y:Y1,width:xc-X0,height:Y0-Y1,fill:'var(--soft)'},g);
+ el('rect',{x:xc,y:Y1,width:X1-xc,height:Y0-Y1,fill:'var(--a)','fill-opacity':.08},g);
+ lines(g,X0+16,Y1+44,['too short:','D gives up'],28,36,{fill:'var(--muted)',class:'b'});
+ lines(g,xc+16,Y1+44,['long enough:','D finishes'],28,36,{fill:'var(--a)',class:'b'});
+ el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--ink)','stroke-width':3},g);el('line',{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:'var(--ink)','stroke-width':3},g);
+ T(g,X0,Y1-14,'cells',26,{fill:'var(--muted)'});T(g,X1,Y0+42,'input length n',26,{'text-anchor':'end',fill:'var(--muted)'});
+ const pts=f=>{let s='';for(let i=0;i<=120;i++){const n=2+(Nm-2)*i/120;s+=sx(n).toFixed(1)+','+sy(f(n)).toFixed(1)+' '}return s};
+ el('polyline',{points:pts(n=>c*n),fill:'none',stroke:'var(--a)','stroke-width':6,'stroke-dasharray':'14 10'},g);
+ el('polyline',{points:pts(n=>n*Math.log2(n)),fill:'none',stroke:'var(--acc)','stroke-width':6,'stroke-linejoin':'round'},g);
+ el('line',{x1:xc,y1:sy(c*nc),x2:xc,y2:Y0,stroke:'var(--acc)','stroke-width':3,'stroke-dasharray':'6 6'},g);
+ el('circle',{cx:xc,cy:sy(c*nc),r:11,fill:'var(--acc)'},g);
+ T(g,xc,Y0+42,`n = 2^${c} = ${nc}`,28,M({class:'b h',fill:'var(--acc)'}));
+ const cur=el('line',{y1:Y1,y2:Y0,stroke:'var(--ink)','stroke-width':3},g);
+ const px=1100;
+ el('line',{x1:px,y1:190,x2:px+60,y2:190,stroke:'var(--acc)','stroke-width':6},g);T(g,px+76,200,'D’s fence: f · log f',28,{class:'b'});
+ el('line',{x1:px,y1:240,x2:px+60,y2:240,stroke:'var(--a)','stroke-width':6,'stroke-dasharray':'14 10'},g);T(g,px+76,250,'M’s need: c · f',28,{class:'b'});
+ T(g,px,300,`example: f(n) = n, c = ${c}`,26,{fill:'var(--muted)'});
+ el('rect',{x:px,y:350,width:460,height:70,rx:12,fill:'var(--soft)'},g);
+ const ist=T(g,px+20,397,'',30,{class:'m'}),nn=T(g,px,480,'',34,{class:'b'}),stt=T(g,px,536,'',32,{class:'b'});
+ lines(g,px,640,['Padding gives every machine','inputs as long as we like:','⟨M⟩1, ⟨M⟩10, ⟨M⟩100, …'],28,40);
+ return t=>{
+  const q=cl((t-2)/8),n=2+(Nm-2)*q,x=sx(n);cur.setAttribute('x1',x);cur.setAttribute('x2',x);op(cur,t>=2?1:0);
+  const k=Math.floor(q*14);ist.textContent='⟨M⟩1'+'0'.repeat(Math.min(10,k))+(k>10?'…':'');
+  nn.textContent='n = '+Math.round(n);const ok=n>=nc;stt.textContent=ok?'fits: D finishes ✓':'fence too small';stt.style.fill=ok?'var(--acc)':'var(--muted)';
+ }
+}},
+/* 8 */{t:'Claim 1',h:'Claim 1: no f-space machine decides L(D)',dur:16,
+cues:[[0,'Suppose some machine Mk did decide D’s language in O(f) space.'],[1.5,'Feed it its own description, padded long enough that D’s fence fits Mk.'],[3,'Mk answers some bit b.'],[5,'D simulates Mk to the end and answers 1 − b.'],[8,'But Mk decides D’s language, so the two answers must match.'],[9.5,'b = 1 − b. No bit satisfies that. So no such Mk exists, and L(D) is not in SPACE(f).']],
+notes:['Walk through b = 1 − b slowly; write the little table on the board.','Common slip: the contradiction is not M(⟨M⟩) = M(⟨M⟩) + 1. It is b = 1 − b, so 2b = 1.'],
+init(g){
+ const sup=el('g',null,g);el('rect',{x:360,y:124,width:880,height:72,rx:16,fill:'none',stroke:'var(--muted)','stroke-width':3,'stroke-dasharray':'10 8'},sup);T(sup,800,172,'Suppose Mk decides L(D) using O(f) space',32,M({class:'b'}));
+ const inp=el('g',null,g);el('rect',{x:420,y:236,width:760,height:72,rx:12,fill:'var(--soft)'},inp);T(inp,800,284,'w = ⟨Mk⟩ 1 0 0 0 0 0 0 0 … 0',34,M({class:'m'}));
+ const ar=el('g',null,g);el('line',{x1:640,y1:312,x2:470,y2:392,stroke:'var(--muted)','stroke-width':4,'marker-end':'url(#ar)'},ar);el('line',{x1:960,y1:312,x2:1130,y2:392,stroke:'var(--muted)','stroke-width':4,'marker-end':'url(#ar)'},ar);
+ const L=el('g',null,g);el('rect',{x:180,y:400,width:500,height:180,rx:22,fill:'var(--panel)',stroke:'var(--a)','stroke-width':4},L);T(L,430,458,'Mk on w',36,M({class:'b'}));const lb=T(L,430,550,'b',68,M({class:'b',fill:'var(--a)'}));
+ const R=el('g',null,g);el('rect',{x:920,y:400,width:500,height:180,rx:22,fill:'var(--panel)',stroke:'var(--acc)','stroke-width':4},R);T(R,1170,458,'D on w',36,M({class:'b'}));const rb=T(R,1170,550,'1 − b',68,M({class:'b',fill:'var(--acc)'}));
+ const eq=el('g',null,g);T(eq,800,516,'=',80,M({class:'b'}));T(eq,800,572,'must match',24,M({fill:'var(--muted)'}));
+ const fm=el('g',null,g);T(fm,430,700,'b = 1 − b',64,M({class:'b'}));T(fm,430,756,'so 2b = 1',34,M({fill:'var(--muted)'}));
+ const tb=el('g',null,g),cx=[990,1150,1320];['b','1 − b','equal?'].forEach((h,i)=>T(tb,cx[i],660,h,30,M({class:'b',fill:'var(--muted)'})));el('line',{x1:900,y1:680,x2:1420,y2:680,stroke:'var(--line)','stroke-width':2},tb);
+ const rr=[['0','1','no'],['1','0','no']].map((r,j)=>{const k=el('g',null,g);r.forEach((v,i)=>T(k,cx[i],732+j*60,v,34,M({class:'b',fill:i===2?'var(--acc)':'var(--ink)'})));return k});
+ const stp=T(g,430,840,'No such Mk exists',42,M({class:'b',fill:'var(--acc)'}));
+ return t=>{op(sup,P(t,.2,.8));op(inp,P(t,1.5,2.1));op(ar,P(t,2.4,2.9));op(L,P(t,3,3.6));op(lb,P(t,4,4.6));op(R,P(t,5,5.6));op(rb,P(t,6,6.6));op(eq,P(t,8,8.6));op(fm,P(t,9.5,10.2));op(tb,P(t,11,11.5));rr.forEach((k,j)=>op(k,P(t,11.4+j*.6,11.9+j*.6)));op(stp,P(t,13.4,14))}
+}},
+/* 9 */{t:'Claim 2',h:'Claim 2: D itself fits in f · log f space',dur:13,
+cues:[[0,'Now the cost of D itself. The fence holds M’s simulated tape: f · log f cells.'],[3,'The step counter counts up to 2^(f · log f), which takes f · log f bits.'],[6,'Measuring f(n) takes O(f) cells, by constructibility.'],[7.5,'Add them up: O(f · log f). So L(D) is in SPACE(f · log f), but not in SPACE(f).']],
+notes:['Claim 2 closes the proof: L(D) ∈ SPACE(f · log f).','Three parts of D’s tape: the simulated tape, the step counter, and the ruler for f(n).'],
+init(g){
+ const s1=el('g',null,g);el('rect',{x:120,y:250,width:740,height:90,rx:10,fill:'color-mix(in srgb, var(--a) 22%, var(--panel))',stroke:'var(--a)','stroke-width':3},s1);
+ const sym='a1b#0ba1_0b#1a';for(let i=0;i<14;i++)T(s1,152+i*52,308,sym[i],28,M({class:'m'}));
+ [120,860].forEach(x=>el('rect',{x:x-4,y:232,width:8,height:126,rx:3,fill:'var(--acc)'},s1));
+ T(s1,490,398,'M’s tape, inside the fence',28,M({class:'b'}));T(s1,490,436,'f · log f cells',26,M({fill:'var(--muted)'}));
+ const s2=el('g',null,g);el('rect',{x:864,y:250,width:476,height:90,rx:10,fill:'color-mix(in srgb, var(--acc) 16%, var(--panel))',stroke:'var(--acc)','stroke-width':3},s2);
+ const dg=[];for(let i=0;i<16;i++)dg.push(T(s2,876+i*29+12,308,'0',26,M({class:'m b'})));
+ T(s2,1100,398,'step counter',28,M({class:'b'}));T(s2,1100,436,'f · log f bits',26,M({fill:'var(--muted)'}));
+ const s3=el('g',null,g);el('rect',{x:1344,y:250,width:136,height:90,rx:10,fill:'var(--soft)',stroke:'var(--line)','stroke-width':3},s3);T(s3,1412,306,'f(n)',28,M({class:'m b'}));T(s3,1412,398,'ruler',28,M({class:'b'}));T(s3,1412,436,'O(f) cells',26,M({fill:'var(--muted)'}));
+ const sum=spans(g,800,570,[['O(f · log f)','var(--a)'],['  +  '],['O(f · log f)','var(--acc)'],['  +  '],['O(f)','var(--muted)']],44,M({class:'b'}));
+ const res=spans(g,800,660,[['= O(f · log f)'],['  ✓','var(--acc)']],54,M({class:'b'}));
+ const nt=lines(g,800,760,['A step count past 2^(f · log f) means M is repeating a configuration, so it loops.','Counting that high takes only f · log f bits.'],28,42,M({fill:'var(--muted)'}));
+ return t=>{op(s1,P(t,.4,1.2));op(s2,P(t,3,3.8));op(s3,P(t,6,6.6));op(sum,P(t,7.5,8.2));op(res,P(t,9,9.6));op(nt,P(t,10.2,10.8));
+  const v=Math.max(0,Math.floor(2**(16*cl((t-4)/8.5)))-1),bs=v.toString(2).padStart(16,'0');dg.forEach((d,i)=>{d.textContent=bs[i]})}
+}},
+/* 10 */{t:'The ladder',h:'Climbing the ladder: L ⊊ PSPACE',dur:15,
+cues:[[0,'Now use the theorem as a ladder: apply it again and again with a bigger f each time.'],[6.5,'Start at f = log n: L is strictly inside SPACE(log n · log log n), which sits inside SPACE(log² n).'],[10,'One strict step is enough: L ⊊ SPACE(n) ⊆ PSPACE. So L ≠ PSPACE, proven.'],[13,'At the top, PSPACE ⊊ EXPSPACE as well.']],
+notes:['2 min on corollaries (with the next scene).','SPACE(log² n) ⊊ SPACE(n): use the sharper o(f) version, or take f = n / log n in the f · log f version.','NL ⊆ SPACE(log² n) by Savitch, so NL ⊊ PSPACE too. The table below summarises the gaps.'],
+toolsTitle:'The gaps in numbers',
+tools:()=>'<div class="scroll"><table><thead><tr><th>Class</th><th>Space</th><th>Strictly inside</th></tr></thead><tbody><tr><td>L</td><td>O(log n)</td><td>SPACE(log² n)</td></tr><tr><td>NL</td><td>⊆ SPACE(log² n) (Savitch)</td><td>SPACE(n)</td></tr><tr><td>SPACE(n)</td><td>O(n)</td><td>SPACE(n²)</td></tr><tr><td>PSPACE</td><td>poly(n)</td><td>EXPSPACE = SPACE(2^poly(n))</td></tr></tbody></table></div>',
+init(g){
+ const L=[['log n','L'],['log² n',''],['n','SPACE(n)'],['n²',''],['n³',''],['poly(n)','PSPACE'],['2^poly(n)','EXPSPACE']],sym=['⊊','⊊','⊊','⊊','⊆','⊊'];
+ const st=L.map(([b,c],i)=>{const k=el('g',null,g),x=80+i*205,y=740-i*80;el('rect',{x,y,width:205,height:800-y,fill:i===6?'var(--acc)':`color-mix(in srgb, var(--a) ${30+i*10}%, var(--panel))`,stroke:'var(--panel)','stroke-width':3},k);T(k,x+102,y-18,b,30,M({class:'b'}));if(c)T(k,x+102,845,c,28,M({class:'b'}));if(i<6)T(k,x+205-22,y-18,sym[i],36,M({class:'b',fill:sym[i]==='⊊'?'var(--acc)':'var(--muted)'}));return k});
+ const hl=[0,2,5].map(i=>el('rect',{x:80+i*205,y:740-i*80,width:205,height:60+i*80,fill:'none',stroke:'var(--acc)','stroke-width':7},g));
+ const n1=T(g,80,160,'first step, f = log n:  SPACE(log n) ⊊ SPACE(log n · log log n) ⊆ SPACE(log² n)',28,{fill:'var(--muted)'});
+ const n2=spans(g,80,300,[['L '],['⊊','var(--acc)'],[' SPACE(n) ⊆ PSPACE']],46,{class:'b'});
+ return t=>{st.forEach((k,i)=>op(k,P(t,.4+i*.7,.9+i*.7)));op(n1,P(t,6.5,7.2));op(n2,P(t,10,10.7));hl.forEach(h=>op(h,P(t,10,10.7)))}
+}},
+/* 11 */{t:'The family',h:'The hierarchy family',dur:15,
+cues:[[0,'The complexity zoo again, now with one more class.'],[2,'Every neighbouring pair is still an open question.'],[4,'Hierarchy theorems prove the long-distance gaps: three from the space hierarchy, one from time, one from nondeterministic time.'],[10.5,'But P versus PSPACE stays open. Hierarchy gives P ⊊ EXPSPACE, and cannot squeeze in between P and PSPACE.']],
+notes:['P ⊊ EXPTIME comes from the time hierarchy; NP ⊊ NEXPTIME from the nondeterministic time hierarchy.','Open: P vs PSPACE. Hierarchy theorems only reach P ⊊ EXPSPACE.','Gap and speedup theorems are in the table below the stage.'],
+toolsTitle:'Related theorems',
+tools:()=>'<div class="scroll"><table><thead><tr><th>Theorem</th><th>What it says</th><th>Gives</th></tr></thead><tbody><tr><td>Time hierarchy</td><td>TIME(o(t / log t)) ⊊ TIME(t), t ≥ n log n time-constructible</td><td>P ⊊ EXPTIME</td></tr><tr><td>Nondeterministic time hierarchy</td><td>NTIME(t) ⊊ NTIME(t · log t) (Cook 1972; Seiferas, Fischer, Meyer 1978)</td><td>NP ⊊ NEXPTIME</td></tr><tr><td>Gap theorem (Borodin)</td><td>Some computable f has TIME(f) = TIME(2^f)</td><td>Why constructibility matters</td></tr><tr><td>Speedup theorem (Blum)</td><td>Some problems have no fastest algorithm</td><td>Optimal bounds are not always reachable</td></tr></tbody></table></div>',
+init(g){
+ const N=['L','NL','P','NP','PSPACE','EXPTIME','NEXPTIME','EXPSPACE'],X=i=>110+i*197,Y=370;
+ const nd=N.map((n,i)=>{const k=el('g',null,g);el('rect',{x:X(i)-86,y:Y-32,width:172,height:64,rx:12,fill:'var(--panel)',stroke:'var(--ink)','stroke-width':3},k);T(k,X(i),Y+10,n,28,M({class:'b'}));return k});
+ const q=el('g',null,g);for(let i=0;i<7;i++){el('line',{x1:X(i)+86,y1:Y,x2:X(i+1)-86,y2:Y,stroke:'var(--muted)','stroke-width':3},q);T(q,(X(i)+X(i+1))/2,318,'?',26,M({class:'b',fill:'var(--muted)'}))}
+ const PR=[[0,4,760,'L ⊊ PSPACE',615],[1,4,600,'NL ⊊ PSPACE',535],[2,5,680,'P ⊊ EXPTIME',575],[3,6,760,'NP ⊊ NEXPTIME',615],[4,7,600,'PSPACE ⊊ EXPSPACE',535]];
+ const ar=PR.map(([a,b,cy,l,ly])=>{const p=el('path',{d:`M${X(a)},${Y+34} Q${(X(a)+X(b))/2},${cy} ${X(b)},${Y+34}`,fill:'none',stroke:'var(--acc)','stroke-width':5,pathLength:1,'stroke-dasharray':'1 1'},g);return[p,l,(X(a)+X(b))/2,ly]}).map(([p,l,x,ly])=>[p,T(g,x,ly,l,26,M({class:'b h',fill:'var(--acc)'}))]);
+ const opn=el('g',null,g);el('path',{d:`M${X(2)},${Y-34} Q${X(3)},190 ${X(4)},${Y-34}`,fill:'none',stroke:'var(--muted)','stroke-width':4,'stroke-dasharray':'10 8'},opn);T(opn,X(3),232,'P vs PSPACE: open',26,M({class:'b h',fill:'var(--muted)'}));
+ const lg=el('g',null,g);el('line',{x1:200,y1:740,x2:260,y2:740,stroke:'var(--acc)','stroke-width':5},lg);T(lg,276,750,'proven by a hierarchy theorem',26);T(lg,780,750,'?',26,M({class:'b',fill:'var(--muted)'}));T(lg,806,750,'open neighbouring pair',26);el('line',{x1:1150,y1:740,x2:1210,y2:740,stroke:'var(--muted)','stroke-width':4,'stroke-dasharray':'10 8'},lg);T(lg,1226,750,'famous open gap',26);
+ return t=>{nd.forEach((k,i)=>op(k,P(t,.2+i*.15,.6+i*.15)));op(q,P(t,2,2.8));ar.forEach(([p,l],i)=>{p.style.strokeDashoffset=1-P(t,4+i*1.2,5+i*1.2);op(l,P(t,4.8+i*1.2,5.3+i*1.2))});op(opn,P(t,10.5,11.5));op(lg,P(t,12,12.6))}
+}},
+/* 12 */{t:'Five traps',h:'Five traps students fall into',dur:18.5,
+cues:[[0,'Five traps students fall into.'],[1.8,'P and NP share the same polynomial bound. Hierarchy needs a gap in the amount of a resource.'],[5.2,'Constructibility is essential: without it D cannot measure its fence or know when to stop.'],[8.6,'The log f factor is not simulation overhead. Simulation costs a constant; the sharper theorem works for any f versus o(f) gap.'],[12,'The contradiction is b = 1 − b, so 2b = 1, which no bit satisfies.'],[15.4,'And no bijection with the reals is needed, only a list of machines.']],
+notes:['Last minute: close with the limit. Hierarchy cannot give P ≠ NP: same resource bound, different determinism.'],
+init(g){
+ const PF=[[['“Hierarchy proves','P ≠ NP”'],['P and NP use the same resource bound;','they differ in determinism, not amount']],[['“Constructibility is','just a technicality”'],['Without it D cannot measure its fence,','so it would not know when to stop']],[['“The log f gap pays for','the simulation”'],['Simulation costs only a constant factor;','any f vs o(f) gap works (Sipser 9.3)']],[['“The contradiction is','M(⟨M⟩) = M(⟨M⟩) + 1”'],['It is b = 1 − b, so 2b = 1:','no bit can do that']],[['“This needs Cantor’s','bijection with the reals”'],['Only a list of all TMs,','which is countable']]];
+ const rows=PF.map(([my,fa],i)=>{const y=140+i*148,m=el('g',null,g),f=el('g',null,g);el('rect',{x:60,y,width:700,height:128,rx:18,fill:'var(--soft)'},m);T(m,98,y+80,'✗',40,M({class:'b',fill:'var(--acc)'}));lines(m,140,y+54,my,30,38,{fill:'var(--muted)',class:'b'});el('rect',{x:820,y,width:720,height:128,rx:18,fill:'var(--panel)',stroke:'var(--a)','stroke-width':3},f);T(f,858,y+80,'✓',40,M({class:'b',fill:'var(--a)'}));lines(f,900,y+54,fa,28,38);el('line',{x1:768,y1:y+64,x2:812,y2:y+64,stroke:'var(--muted)','stroke-width':4,'marker-end':'url(#ar)'},f);return[m,f]});
+ return t=>rows.forEach(([m,f],i)=>{op(m,P(t,.4+i*3.4,.9+i*3.4));op(f,P(t,1.8+i*3.4,2.3+i*3.4))})
+}},
+/* 13 */{t:'Recap',h:'The whole proof in three moves',dur:11,
+cues:[[0,'Step one: list every machine.'],[2.5,'Step two: simulate each one on its own padded description, inside a measured fence.'],[5,'Step three: flip its answer.'],[7.5,'D escapes every f-space machine, yet fits in f · log f space. That is the space hierarchy theorem.']],
+notes:['Leave this scene up during questions.','Defence Q&A and the class plan are below the player.'],
+init(g){
+ const pn=[[80,'1  Enumerate'],[570,'2  Simulate in a fence'],[1060,'3  Flip the answer']].map(([x,l])=>{const k=el('g',null,g);el('rect',{x,y:140,width:460,height:440,rx:26,fill:'var(--soft)'},k);T(k,x+30,540,l,34,{class:'b'});return k});
+ for(let j=0;j<5;j++){el('rect',{x:170,y:180+j*62,width:280,height:46,rx:10,fill:'var(--panel)',stroke:'var(--line)','stroke-width':2},pn[0]);T(pn[0],190,213+j*62,'M'+(j+1),26,{class:'m b'})}
+ T(pn[1],800,262,'f · log f',28,M({class:'b',fill:'var(--acc)'}));for(let j=0;j<8;j++)el('rect',{x:624+j*44,y:290,width:44,height:60,fill:j<5?'var(--a)':'var(--panel)',stroke:'var(--line)','stroke-width':2},pn[1]);[624,624+8*44].forEach(x=>el('rect',{x:x-4,y:272,width:8,height:96,rx:3,fill:'var(--acc)'},pn[1]));
+ T(pn[2],1170,360,'b',72,M({class:'b',fill:'var(--a)'}));T(pn[2],1262,355,'→',56,M({fill:'var(--muted)'}));T(pn[2],1410,360,'1 − b',72,M({class:'b',fill:'var(--acc)'}));
+ const fm=spans(g,800,690,[['SPACE(f) '],['⊊','var(--acc)'],[' SPACE(f · log f)']],60,M({class:'b'}));
+ const sb=T(g,800,760,'whenever f(n) ≥ log n is space-constructible',30,M({fill:'var(--muted)'}));
+ return t=>{pn.forEach((k,i)=>op(k,P(t,.3+i*2.4,.9+i*2.4)));op(fm,P(t,7.5,8.2));op(sb,P(t,8.4,9))}
+}}
+];
+
+/* ---------- player ---------- */
+const sg=$('#sg'),cap=$('#cap'),scrub=$('#scrub'),tm=$('#tm'),pb=$('#play'),chap=$('#chap'),tools=$('#tools'),notes=$('#notes');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SY=window.speechSynthesis;
+let si=0,t=0,play=!RM,spd=1,narr=false,rend=()=>{},cues=[],ci=-2,spoken=-1,talking=false,tok=0,last=performance.now(),showNotes=false;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const total=S.reduce((a,s)=>a+s.dur,0);
+$('#tot').textContent=`${S.length} short scenes, about ${Math.round(total/60)} minutes on autoplay`;
+chap.innerHTML=S.map((s,i)=>`<button data-i="${i}"><b>${i+1}</b>${s.t}</button>`).join('');
+const say=s=>s.replace(/1 − b/g,'one minus b').replace(/⊊/g,' is strictly inside ').replace(/⊆/g,' is inside ').replace(/≠/g,' is not equal to ').replace(/≥/g,' at least ').replace(/·/g,' times ').replace(/[⟨⟩]/g,'').replace(/f\(n\)/g,'f of n').replace(/²/g,' squared').replace(/\^/g,' to the power ').replace(/−/g,' minus ').replace(/10…0/g,' one zero zero ');
+function hush(){tok++;talking=false;if(SY)try{SY.cancel()}catch(e){}}
+function speak(s){if(!SY)return;hush();const my=tok;try{const u=new SpeechSynthesisUtterance(say(s));u.rate=cl(spd,.6,1.6);u.lang='en-US';u.onend=u.onerror=()=>{if(my===tok)talking=false};talking=true;SY.speak(u)}catch(e){talking=false}}
+const cueAt=x=>{let k=-1;cues.forEach((c,i)=>{if(c[0]<=x)k=i});return k};
+function setPlay(v){play=v;pb.textContent=v?'❚❚ Pause':'▶ Play';if(!v){hush();spoken=cueAt(t)-1}}
+function build(keep){
+ const sc=S[si];sg.textContent='';
+ T(sg,60,84,sc.h,42,{class:'b'});
+ rend=sc.init(el('g',null,sg));
+ cues=typeof sc.cues==='function'?sc.cues():sc.cues;
+ t=keep!=null?Math.min(keep,sc.dur):(RM&&!play?sc.dur:0);
+ scrub.max=sc.dur;ci=-2;
+}
+function load(i,keep){
+ si=cl(i,0,S.length-1);const sc=S[si];
+ hush();build(keep);spoken=cueAt(t)-1;
+ chap.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===si);if(j===si)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ const on=chap.children[si];if(on)chap.scrollTo({left:on.offsetLeft-chap.offsetLeft-16,behavior:'smooth'});
+ if(sc.tools){tools.hidden=false;tools.innerHTML='<h3>'+sc.toolsTitle+'</h3>'+sc.tools();sc.bind&&sc.bind(tools,()=>{load(si);setPlay(true)},()=>{build(t);spoken=cueAt(t)})}else{tools.hidden=true;tools.innerHTML=''}
+ notes.innerHTML=`<h3>Presenter notes · scene ${si+1}</h3><ul>`+sc.notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>';
+ try{history.replaceState(null,'','#s'+(si+1))}catch(e){}
+ draw();
+}
+function draw(){rend(t);scrub.value=t;const k=cueAt(t);if(k!==ci){ci=k;cap.textContent=k>=0?cues[k][1]:''}tm.textContent=fmt(t)+' / '+fmt(S[si].dur)+'  ·  scene '+(si+1)+' of '+S.length}
+function frame(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(play){
+  let nt=t+dt*spd;
+  if(narr){const nx=spoken+1;if(nx<cues.length&&nt>=cues[nx][0]){if(talking)nt=Math.max(t,Math.min(nt,cues[nx][0]));else{speak(cues[nx][1]);spoken=nx}}}
+  const d=S[si].dur;
+  if(nt>=d){nt=d;if(!(narr&&talking)){if(si<S.length-1){load(si+1);requestAnimationFrame(frame);return}setPlay(false)}}
+  t=nt;
+ }
+ draw();requestAnimationFrame(frame);
+}
+pb.onclick=()=>{if(!play&&si===S.length-1&&t>=S[si].dur)load(0);setPlay(!play)};
+$('#prev').onclick=()=>load(si-1);
+$('#next').onclick=()=>load(si+1);
+chap.onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};
+scrub.oninput=()=>{t=+scrub.value;hush();spoken=cueAt(t)-1;draw()};
+$('#spd').onchange=e=>{spd=+e.target.value};
+const nb=$('#narr');if(!SY)nb.hidden=true;
+nb.onclick=()=>{narr=!narr;nb.setAttribute('aria-pressed',narr);hush();spoken=cueAt(t)-1;if(narr&&!play)setPlay(true)};
+const ntb=$('#nt');ntb.onclick=()=>{showNotes=!showNotes;notes.hidden=!showNotes;ntb.setAttribute('aria-pressed',showNotes)};
+const fsb=$('#fs');fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const r=$('#player').requestFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key;
+ if(k===' '){e.preventDefault();pb.click()}
+ else if(k==='ArrowRight'){e.preventDefault();load(si+1)}
+ else if(k==='ArrowLeft'){e.preventDefault();load(si-1)}
+ else if(k==='.'||k===','){const c=cueAt(t),j=k==='.'?c+1:Math.max(0,t-cues[Math.max(c,0)][0]>.6?c:c-1);if(j<cues.length){t=cues[cl(j,0,cues.length-1)][0];hush();spoken=cueAt(t)-1;draw()}}
+ else if(k==='f'||k==='F')fsb.click();
+ else if(k==='n'||k==='N')ntb.click();
+});
+const h=/^#s(\d+)$/.exec(location.hash);
+load(h?(+h[1]-1):0);setPlay(play);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
